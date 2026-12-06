@@ -1,0 +1,11 @@
+# Análisis estándar de Dart/Flutter (flutter analyze).
+# nucleo/ y servidor/ son paquetes Dart aparte: se analizan con «dart analyze» dentro de cada uno.
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - macos/**
+    - web/**
+    - nucleo/**
+    - servidor/**

@@ -1,0 +1,33 @@
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.idea/
+build/
+*.iml
+.DS_Store
+/ios/Pods/
+/macos/Pods/
+
+# --- Agregado al subir a GitHub ---
+_to_delete/
+*.zip
+# Datos locales (nunca al repo)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+# Flutter generado
+**/Flutter/ephemeral/
+/ios/Flutter/Generated.xcconfig
+/ios/Flutter/flutter_export_environment.sh
+/android/.gradle/
+/android/local.properties
+/android/app/build/
+# Xcode (app Swift)
+xcuserdata/
+DerivedData/
+*.xcuserstate
+# Apps compiladas
+*.ipa
+*.apk
+*.aab

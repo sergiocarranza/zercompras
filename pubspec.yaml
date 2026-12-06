@@ -1,0 +1,49 @@
+name: zercompras
+description: ZerCompras — asistente para planear y registrar las compras del supermercado (SQLite local o servidor central en Google Cloud).
+publish_to: none
+version: 1.12.2+11202
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Material como paquete aparte (Flutter 3.47+: package:flutter/material.dart quedó obsoleto)
+  material_ui: ">=1.0.0 <2.0.0"
+  sqflite: ^2.4.1
+  path: ^1.9.0
+  shared_preferences: ^2.3.3
+  # Modelos, base, API y cliente del servidor central (compartido con servidor/)
+  zercompras_nucleo:
+    path: nucleo
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  # Genera los íconos de iPhone, Android, Mac y web desde assets/icono (lo corre preparar.sh)
+  flutter_launcher_icons: ^0.14.4
+
+# Ícono: carrito de compras (assets/icono/dibujar.py). La app iOS nativa usa el mismo archivo.
+flutter_launcher_icons:
+  image_path: "assets/icono/icono.png"
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  adaptive_icon_background: "#2E7D32"
+  adaptive_icon_foreground: "assets/icono/icono_primer_plano.png"
+  web:
+    generate: true
+    image_path: "assets/icono/icono.png"
+    background_color: "#2E7D32"
+    theme_color: "#2E7D32"
+  macos:
+    generate: true
+    image_path: "assets/icono/icono.png"
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icono/icono.png

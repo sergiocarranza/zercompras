@@ -1,0 +1,138 @@
+// Compras cerradas: «Compra # xxxx · Cerrada: dd/mm/aaaa · total gastado» y su detalle (como historial.dart).
+import SwiftUI
+
+struct HistorialVista: View {
+    @EnvironmentObject var conexion: Conexion
+    @EnvironmentObject var avisos: Avisos
+    @State private var compras: [Compra]?
+
+    private func cargar() async {
+        await avisos.intentar { compras = try await conexion.repo.comprasCerradas() }
+    }
+
+    /// Total general por moneda: «S/ 120.00 · US$ 30.00».
+    private var totalGeneral: String {
+        var orden: [String] = []
+        var suma: [String: Double] = [:]
+        for c in compras ?? [] {
+            if suma[c.monedaSimbolo] == nil { orden.append(c.monedaSimbolo) }
+            suma[c.monedaSimbolo, default: 0] += c.total
+        }
+        return orden.map { montoConMoneda(suma[$0]!, $0) }.joined(separator: " · ")
+    }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let compras {
+                    if compras.isEmpty {
+                        Vacio(icono: "list.bullet.rectangle", texto: "Todavía no hay compras cerradas.")
+                    } else {
+                        List {
+                            Section {
+                                ForEach(compras) { c in
+                                    NavigationLink(value: c.id) { EncabezadoCompra(compra: c) }
+                                }
+                            } header: {
+                                Text("\(compras.count) compra(s) · \(totalGeneral) en total").textCase(nil)
+                            }
+                        }
+                        .refreshable { await cargar() }
+                    }
+                } else {
+                    ProgressView()
+                }
+            }
+            .navigationTitle(tituloApp)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) { TituloBarra() }
+                ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) } // sin título centrado
+                ToolbarItem(placement: .topBarLeading) { BotonSincronizar() }
+            }
+            .navigationDestination(for: Int.self) { id in DetalleCompra(compraId: id) }
+            .task { await cargar() }
+        }
+    }
+}
+
+struct EncabezadoCompra: View {
+    let compra: Compra
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) { Text(numeroCompra(compra.numero)).font(.headline); IconoOrigen(origen: compra.origen) }
+                Text("Cerrada: \(fecha(compra.cerrada ?? compra.fecha))").font(.subheadline)
+                Text("\(compra.cantidadComprados) de \(compra.cantidadItems) producto(s)"
+                    + (compra.planNombre.map { " · \($0)" } ?? ""))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 2) {
+                Text("Total gastado").font(.caption2).foregroundStyle(.secondary)
+                Text(montoConMoneda(compra.total, compra.monedaSimbolo)).font(.title3.weight(.semibold))
+                    .foregroundStyle(Color.accentColor)
+            }
+        }
+    }
+}
+
+struct DetalleCompra: View {
+    let compraId: Int
+    @EnvironmentObject var conexion: Conexion
+    @EnvironmentObject var avisos: Avisos
+    @State private var compra: Compra?
+    @State private var items: [Item] = []
+
+    var body: some View {
+        List {
+            if let c = compra {
+                Section {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 8) {
+                            Text(numeroCompra(c.numero)).font(.title3.weight(.semibold))
+                            IconoOrigen(origen: c.origen, lado: 18)
+                        }
+                        Text("Fecha de compra: \(fecha(c.fecha))")
+                        if let cerrada = c.cerrada { Text("Cerrada: \(fecha(cerrada))") }
+                        if let p = c.planNombre { Text("Plan: \(p)") }
+                        Text("Total gastado: \(montoConMoneda(c.total, c.monedaSimbolo)) (\(c.monedaCodigo))")
+                            .font(.headline).foregroundStyle(Color.accentColor).padding(.top, 4)
+                    }
+                }
+                let comprados = items.filter(\.comprado)
+                let noComprados = items.filter { !$0.comprado }
+                Section { ForEach(comprados) { fila($0, c.monedaSimbolo) } } header: {
+                    TituloSeccion(texto: "Comprados (\(comprados.count))")
+                }
+                if !noComprados.isEmpty {
+                    Section { ForEach(noComprados) { fila($0, c.monedaSimbolo) } } header: {
+                        TituloSeccion(texto: "No comprados (\(noComprados.count))")
+                    }
+                }
+            }
+        }
+        .navigationTitle(compra.map { numeroCompra($0.numero) } ?? "Compra")
+        .navigationBarTitleDisplayMode(.inline)
+        .task {
+            await avisos.intentar {
+                compra = try await conexion.repo.compra(id: compraId)
+                items = try await conexion.repo.itemsCompra(compraId: compraId)
+            }
+        }
+    }
+
+    private func fila(_ it: Item, _ simbolo: String) -> some View {
+        HStack {
+            Image(systemName: it.comprado ? "checkmark.square" : "square").foregroundStyle(.secondary)
+            VStack(alignment: .leading) {
+                HStack(spacing: 6) { Text(it.producto); IconoOrigen(origen: it.origen) }
+                Text(((it.descripcion.isEmpty ? [String]() : [it.descripcion]) + [cantidadConUnidad(it.cantidad, it.unidad), it.tienda ?? "Sin tienda"]
+                      + (it.planeado ? [] : ["no planeado"])).joined(separator: " · "))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Text(it.precio.map { montoConMoneda($0, simbolo) } ?? "—")
+        }
+    }
+}

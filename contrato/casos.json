@@ -1,0 +1,2814 @@
+{
+ "descripcion": "Contrato de ZerCompras: el mismo comportamiento en Dart (app Flutter, núcleo y servidor central) y en Swift (app iOS). Cada caso llama a la API (mismos nombres y argumentos que POST /api/<método>) sobre una base nueva; los casos se corren en orden y comparten la base. Lo corren: nucleo/test/contrato_test.dart (SQLite local), servidor/test/contrato_test.dart (cliente HTTP → servidor) y ZerCompras-iOS/Contrato (Swift: base local y, con --servidor, cliente Swift → servidor Dart). Ver contrato/LEEME.md.",
+ "formatos": [
+  {
+   "f": "fecha",
+   "args": [
+    "2026-12-05T09:30:00"
+   ],
+   "sale": "05/12/2026"
+  },
+  {
+   "f": "numeroCompra",
+   "args": [
+    7
+   ],
+   "sale": "Compra # 0007"
+  },
+  {
+   "f": "monto",
+   "args": [
+    1234.5
+   ],
+   "sale": "1,234.50"
+  },
+  {
+   "f": "monto",
+   "args": [
+    1234567.891
+   ],
+   "sale": "1,234,567.89"
+  },
+  {
+   "f": "monto",
+   "args": [
+    0
+   ],
+   "sale": "0.00"
+  },
+  {
+   "f": "monto",
+   "args": [
+    -12.5
+   ],
+   "sale": "-12.50"
+  },
+  {
+   "f": "montoConMoneda",
+   "args": [
+    5,
+    "US$"
+   ],
+   "sale": "US$ 5.00"
+  },
+  {
+   "f": "montoConMoneda",
+   "args": [
+    1234.5,
+    "S/"
+   ],
+   "sale": "S/ 1,234.50"
+  },
+  {
+   "f": "cantidad",
+   "args": [
+    2
+   ],
+   "sale": "2"
+  },
+  {
+   "f": "cantidad",
+   "args": [
+    1.5
+   ],
+   "sale": "1.5"
+  },
+  {
+   "f": "cantidad",
+   "args": [
+    0.25
+   ],
+   "sale": "0.25"
+  },
+  {
+   "f": "cantidad",
+   "args": [
+    1.125
+   ],
+   "sale": "1.125"
+  },
+  {
+   "f": "cantidadConUnidad",
+   "args": [
+    2.5,
+    "kg"
+   ],
+   "sale": "2.5 kg"
+  },
+  {
+   "f": "cantidadConUnidad",
+   "args": [
+    3,
+    ""
+   ],
+   "sale": "3"
+  },
+  {
+   "f": "leerNumero",
+   "args": [
+    "1,5"
+   ],
+   "sale": 1.5
+  },
+  {
+   "f": "leerNumero",
+   "args": [
+    "1.234,50"
+   ],
+   "sale": 1234.5
+  },
+  {
+   "f": "leerNumero",
+   "args": [
+    "1,234.50"
+   ],
+   "sale": 1234.5
+  },
+  {
+   "f": "leerNumero",
+   "args": [
+    " 7 "
+   ],
+   "sale": 7
+  },
+  {
+   "f": "leerNumero",
+   "args": [
+    "abc"
+   ],
+   "sale": null
+  },
+  {
+   "f": "leerNumero",
+   "args": [
+    ""
+   ],
+   "sale": null
+  },
+  {
+   "f": "sinAcentos",
+   "args": [
+    "Ñandú Ácido"
+   ],
+   "sale": "nandu acido"
+  },
+  {
+   "f": "compararTexto",
+   "args": [
+    "Ácido",
+    "arroz"
+   ],
+   "sale": -1
+  },
+  {
+   "f": "compararTexto",
+   "args": [
+    "ñame",
+    "arroz"
+   ],
+   "sale": 1
+  },
+  {
+   "f": "compararTexto",
+   "args": [
+    "Ebano",
+    "almacén"
+   ],
+   "sale": 1
+  }
+ ],
+ "casos": [
+  {
+   "nombre": "Datos iniciales en orden alfabético",
+   "pasos": [
+    {
+     "llamar": "tipos",
+     "espera": {
+      "nombres": [
+       "Carnes",
+       "Frutas",
+       "Limpieza",
+       "Tocador",
+       "Vegetales"
+      ]
+     }
+    },
+    {
+     "llamar": "tiendas",
+     "espera": {
+      "nombres": [
+       "Mercado",
+       "Supermercado"
+      ]
+     }
+    },
+    {
+     "llamar": "monedas",
+     "espera": {
+      "nombres": [
+       "Dólar estadounidense",
+       "Peso argentino",
+       "Sol"
+      ]
+     }
+    },
+    {
+     "llamar": "monedaPredeterminada",
+     "espera": {
+      "campos": {
+       "codigo": "PEN",
+       "simbolo": "S/",
+       "predeterminada": 1
+      }
+     }
+    },
+    {
+     "llamar": "monedas",
+     "espera": {
+      "buscar": "Peso argentino",
+      "campos": {
+       "codigo": "ARS",
+       "simbolo": "$",
+       "predeterminada": 0
+      }
+     }
+    },
+    {
+     "llamar": "productos",
+     "espera": {
+      "nombres": [
+       "Bistec",
+       "Carne molida",
+       "Pescado",
+       "Pollo",
+       "Limón",
+       "Manzana",
+       "Naranja",
+       "Palta",
+       "Plátano",
+       "Bolsas de basura",
+       "Detergente",
+       "Esponjas",
+       "Lavavajillas",
+       "Lejía",
+       "Champú",
+       "Desodorante",
+       "Jabón",
+       "Papel higiénico",
+       "Pasta dental",
+       "Ajo",
+       "Calabaza",
+       "Cebolla",
+       "Lechuga",
+       "Papas",
+       "Tomate",
+       "Zanahoria"
+      ]
+     }
+    },
+    {
+     "llamar": "productos",
+     "espera": {
+      "buscar": "Papel higiénico",
+      "campos": {
+       "unidad": "Paq",
+       "tipo_nombre": "Tocador"
+      }
+     }
+    },
+    {
+     "llamar": "planesActivos",
+     "espera": {
+      "largo": 0
+     }
+    },
+    {
+     "llamar": "compraAbierta",
+     "espera": {
+      "nulo": true
+     }
+    },
+    {
+     "llamar": "comprasCerradas",
+     "espera": {
+      "largo": 0
+     }
+    },
+    {
+     "llamar": "unidades",
+     "espera": {
+      "nombres": [
+       "Bolsa",
+       "Gramos",
+       "Kilo",
+       "Paquete",
+       "Unidad"
+      ]
+     }
+    },
+    {
+     "llamar": "unidades",
+     "espera": {
+      "buscar": "Kilo",
+      "campos": {
+       "abreviatura": "Kg",
+       "origen": ""
+      }
+     }
+    },
+    {
+     "llamar": "productos",
+     "espera": {
+      "buscar": "Papas",
+      "campos": {
+       "unidad": "Kg"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Maestros: categorías, productos y tiendas",
+   "pasos": [
+    {
+     "llamar": "crearTipo",
+     "args": {
+      "nombre": " Lácteos "
+     },
+     "guardar": "lacteos"
+    },
+    {
+     "llamar": "tipos",
+     "espera": {
+      "nombres": [
+       "Carnes",
+       "Frutas",
+       "Lácteos",
+       "Limpieza",
+       "Tocador",
+       "Vegetales"
+      ]
+     }
+    },
+    {
+     "llamar": "crearTipo",
+     "args": {
+      "nombre": "lácteos"
+     },
+     "espera": {
+      "error": "Ya existe la categoría"
+     }
+    },
+    {
+     "llamar": "crearTipo",
+     "args": {
+      "nombre": "  "
+     },
+     "espera": {
+      "error": "Escribí el nombre de la categoría"
+     }
+    },
+    {
+     "llamar": "crearProducto",
+     "args": {
+      "nombre": "Leche",
+      "tipoId": "$lacteos",
+      "unidad": " lt "
+     },
+     "guardar": "leche"
+    },
+    {
+     "llamar": "productos",
+     "espera": {
+      "buscar": "Leche",
+      "campos": {
+       "unidad": "lt",
+       "tipo_nombre": "Lácteos"
+      }
+     }
+    },
+    {
+     "llamar": "eliminarTipo",
+     "args": {
+      "id": "$lacteos"
+     },
+     "espera": {
+      "error": "No se puede eliminar"
+     }
+    },
+    {
+     "llamar": "crearProducto",
+     "args": {
+      "nombre": "papas",
+      "tipoId": "$lacteos",
+      "unidad": ""
+     },
+     "espera": {
+      "error": "Ya existe el producto"
+     }
+    },
+    {
+     "llamar": "crearProducto",
+     "args": {
+      "nombre": "Ácido muriático",
+      "tipoId": {
+       "$tipo": "Limpieza"
+      },
+      "unidad": "und"
+     }
+    },
+    {
+     "llamar": "crearProducto",
+     "args": {
+      "nombre": "ñame",
+      "tipoId": {
+       "$tipo": "Vegetales"
+      },
+      "unidad": "kg"
+     }
+    },
+    {
+     "llamar": "productos",
+     "espera": {
+      "orden": [
+       "Ácido muriático",
+       "Bolsas de basura",
+       "Lejía"
+      ]
+     }
+    },
+    {
+     "llamar": "productos",
+     "espera": {
+      "orden": [
+       "Lechuga",
+       "ñame",
+       "Papas"
+      ]
+     }
+    },
+    {
+     "llamar": "editarProducto",
+     "args": {
+      "id": "$leche",
+      "nombre": "Leche fresca",
+      "tipoId": "$lacteos",
+      "unidad": "lt"
+     }
+    },
+    {
+     "llamar": "editarProducto",
+     "args": {
+      "id": "$leche",
+      "nombre": "Papas",
+      "tipoId": "$lacteos",
+      "unidad": "lt"
+     },
+     "espera": {
+      "error": "Ya existe el producto"
+     }
+    },
+    {
+     "llamar": "eliminarProducto",
+     "args": {
+      "id": "$leche"
+     }
+    },
+    {
+     "llamar": "renombrarTipo",
+     "args": {
+      "id": "$lacteos",
+      "nombre": "carnes"
+     },
+     "espera": {
+      "error": "Ya existe la categoría"
+     }
+    },
+    {
+     "llamar": "renombrarTipo",
+     "args": {
+      "id": "$lacteos",
+      "nombre": "Lácteos y huevos"
+     }
+    },
+    {
+     "llamar": "tipos",
+     "espera": {
+      "contiene": [
+       "Lácteos y huevos"
+      ],
+      "noContiene": [
+       "Lácteos"
+      ]
+     }
+    },
+    {
+     "llamar": "eliminarTipo",
+     "args": {
+      "id": "$lacteos"
+     }
+    },
+    {
+     "llamar": "crearTienda",
+     "args": {
+      "nombre": "Plaza Vea"
+     },
+     "guardar": "plazaVea"
+    },
+    {
+     "llamar": "crearTienda",
+     "args": {
+      "nombre": "PLAZA VEA"
+     },
+     "espera": {
+      "error": "Ya existe la tienda"
+     }
+    },
+    {
+     "llamar": "crearTienda",
+     "args": {
+      "nombre": ""
+     },
+     "espera": {
+      "error": "Escribí el nombre de la tienda"
+     }
+    },
+    {
+     "llamar": "tiendas",
+     "espera": {
+      "nombres": [
+       "Mercado",
+       "Plaza Vea",
+       "Supermercado"
+      ]
+     }
+    },
+    {
+     "llamar": "renombrarTienda",
+     "args": {
+      "id": "$plazaVea",
+      "nombre": "Tottus"
+     }
+    },
+    {
+     "llamar": "tiendas",
+     "espera": {
+      "nombres": [
+       "Mercado",
+       "Supermercado",
+       "Tottus"
+      ]
+     }
+    },
+    {
+     "llamar": "eliminarTienda",
+     "args": {
+      "id": "$plazaVea"
+     }
+    },
+    {
+     "llamar": "tiendas",
+     "espera": {
+      "largo": 2
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Monedas",
+   "pasos": [
+    {
+     "llamar": "crearMoneda",
+     "args": {
+      "codigo": "usd",
+      "nombre": "Otro",
+      "simbolo": "X",
+      "predeterminada": false
+     },
+     "espera": {
+      "error": "Ya existe la moneda USD"
+     }
+    },
+    {
+     "llamar": "crearMoneda",
+     "args": {
+      "codigo": "",
+      "nombre": "Sin código",
+      "simbolo": "X",
+      "predeterminada": false
+     },
+     "espera": {
+      "error": "código"
+     }
+    },
+    {
+     "llamar": "crearMoneda",
+     "args": {
+      "codigo": "eur",
+      "nombre": "Euro",
+      "simbolo": "€",
+      "predeterminada": true
+     },
+     "guardar": "euro"
+    },
+    {
+     "llamar": "monedaPredeterminada",
+     "espera": {
+      "campos": {
+       "codigo": "EUR",
+       "simbolo": "€"
+      }
+     }
+    },
+    {
+     "llamar": "monedas",
+     "espera": {
+      "buscar": "Sol",
+      "campos": {
+       "predeterminada": 0
+      }
+     }
+    },
+    {
+     "llamar": "eliminarMoneda",
+     "args": {
+      "id": "$euro"
+     },
+     "espera": {
+      "error": "predeterminada"
+     }
+    },
+    {
+     "llamar": "marcarPredeterminada",
+     "args": {
+      "id": {
+       "$moneda": "PEN"
+      }
+     }
+    },
+    {
+     "llamar": "monedaPredeterminada",
+     "espera": {
+      "campos": {
+       "codigo": "PEN"
+      }
+     }
+    },
+    {
+     "llamar": "editarMoneda",
+     "args": {
+      "id": "$euro",
+      "codigo": "eur",
+      "nombre": "Euro (UE)",
+      "simbolo": "€",
+      "predeterminada": false
+     }
+    },
+    {
+     "llamar": "monedas",
+     "espera": {
+      "buscar": "Euro (UE)",
+      "campos": {
+       "codigo": "EUR",
+       "predeterminada": 0
+      }
+     }
+    },
+    {
+     "llamar": "eliminarMoneda",
+     "args": {
+      "id": "$euro"
+     }
+    },
+    {
+     "llamar": "monedas",
+     "espera": {
+      "largo": 3
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Unidades",
+   "pasos": [
+    {
+     "llamar": "unidades",
+     "espera": {
+      "nombres": [
+       "Bolsa",
+       "Gramos",
+       "Kilo",
+       "lt",
+       "Paquete",
+       "Unidad"
+      ]
+     }
+    },
+    {
+     "llamar": "unidades",
+     "espera": {
+      "buscar": "lt",
+      "campos": {
+       "abreviatura": "lt"
+      }
+     }
+    },
+    {
+     "llamar": "crearUnidad",
+     "args": {
+      "nombre": " Litro ",
+      "abreviatura": " L "
+     },
+     "guardar": "litro"
+    },
+    {
+     "llamar": "unidades",
+     "espera": {
+      "buscar": "Litro",
+      "campos": {
+       "abreviatura": "L",
+       "origen": ""
+      }
+     }
+    },
+    {
+     "llamar": "crearUnidad",
+     "args": {
+      "nombre": "  ",
+      "abreviatura": "x"
+     },
+     "espera": {
+      "error": "nombre de la unidad"
+     }
+    },
+    {
+     "llamar": "crearUnidad",
+     "args": {
+      "nombre": "Otra",
+      "abreviatura": ""
+     },
+     "espera": {
+      "error": "abreviatura de la unidad"
+     }
+    },
+    {
+     "llamar": "crearUnidad",
+     "args": {
+      "nombre": "kilo",
+      "abreviatura": "kgs"
+     },
+     "espera": {
+      "error": "Ya existe la unidad «kilo»"
+     }
+    },
+    {
+     "llamar": "crearUnidad",
+     "args": {
+      "nombre": "Kilos",
+      "abreviatura": "KG"
+     },
+     "espera": {
+      "error": "abreviatura «KG»"
+     }
+    },
+    {
+     "llamar": "crearProducto",
+     "args": {
+      "nombre": "Arroz",
+      "tipoId": {
+       "$tipo": "Vegetales"
+      },
+      "unidad": "kilo"
+     }
+    },
+    {
+     "llamar": "productos",
+     "espera": {
+      "buscar": "Arroz",
+      "campos": {
+       "unidad": "Kg"
+      }
+     }
+    },
+    {
+     "llamar": "crearProducto",
+     "args": {
+      "nombre": "Huevos",
+      "tipoId": {
+       "$tipo": "Vegetales"
+      },
+      "unidad": "PAQ"
+     }
+    },
+    {
+     "llamar": "productos",
+     "espera": {
+      "buscar": "Huevos",
+      "campos": {
+       "unidad": "Paq"
+      }
+     }
+    },
+    {
+     "llamar": "crearUnidad",
+     "args": {
+      "nombre": "Botella",
+      "abreviatura": "bot"
+     },
+     "guardar": "botella"
+    },
+    {
+     "llamar": "crearProducto",
+     "args": {
+      "nombre": "Agua",
+      "tipoId": {
+       "$tipo": "Limpieza"
+      },
+      "unidad": "bot"
+     }
+    },
+    {
+     "llamar": "crearProducto",
+     "args": {
+      "nombre": "Vinagre",
+      "tipoId": {
+       "$tipo": "Limpieza"
+      },
+      "unidad": "Bidón"
+     }
+    },
+    {
+     "llamar": "unidades",
+     "espera": {
+      "buscar": "Bidón",
+      "campos": {
+       "abreviatura": "Bidón"
+      }
+     }
+    },
+    {
+     "llamar": "editarUnidad",
+     "args": {
+      "id": "$botella",
+      "nombre": "Botella",
+      "abreviatura": "Bot."
+     }
+    },
+    {
+     "llamar": "productos",
+     "espera": {
+      "buscar": "Agua",
+      "campos": {
+       "unidad": "Bot."
+      }
+     }
+    },
+    {
+     "llamar": "editarUnidad",
+     "args": {
+      "id": "$botella",
+      "nombre": "Kilo",
+      "abreviatura": "Bot."
+     },
+     "espera": {
+      "error": "Ya existe la unidad «Kilo»"
+     }
+    },
+    {
+     "llamar": "eliminarUnidad",
+     "args": {
+      "id": "$botella"
+     },
+     "espera": {
+      "error": "hay 1 producto(s) con esta unidad"
+     }
+    },
+    {
+     "llamar": "eliminarUnidad",
+     "args": {
+      "id": "$litro"
+     }
+    },
+    {
+     "llamar": "unidades",
+     "espera": {
+      "noContiene": [
+       "Litro"
+      ],
+      "contiene": [
+       "Botella",
+       "Bidón"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Planear, comprar y cerrar con pendientes a un plan nuevo",
+   "pasos": [
+    {
+     "llamar": "crearPlan",
+     "args": {
+      "nombre": "Semana"
+     },
+     "guardar": "semana"
+    },
+    {
+     "llamar": "crearPlan",
+     "args": {
+      "nombre": "Limpieza del mes"
+     },
+     "guardar": "limpieza"
+    },
+    {
+     "llamar": "agregarAPlan",
+     "args": {
+      "planId": "$semana",
+      "productoIds": [
+       {
+        "$producto": "Papas"
+       },
+       {
+        "$producto": "Cebolla"
+       },
+       {
+        "$producto": "Jabón"
+       }
+      ],
+      "tiendaId": {
+       "$tienda": "Mercado"
+      }
+     },
+     "espera": {
+      "valor": 3
+     }
+    },
+    {
+     "llamar": "agregarAPlan",
+     "args": {
+      "planId": "$semana",
+      "productoIds": [
+       {
+        "$producto": "Papas"
+       }
+      ],
+      "tiendaId": null
+     },
+     "espera": {
+      "valor": 0
+     }
+    },
+    {
+     "llamar": "itemsPlan",
+     "args": {
+      "planId": "$semana"
+     },
+     "espera": {
+      "nombres": [
+       "Jabón",
+       "Cebolla",
+       "Papas"
+      ]
+     }
+    },
+    {
+     "llamar": "itemsPlan",
+     "args": {
+      "planId": "$semana"
+     },
+     "espera": {
+      "buscar": "Papas",
+      "campos": {
+       "cantidad": 1,
+       "tienda": "Mercado",
+       "unidad": "Kg",
+       "tipo": "Vegetales",
+       "descripcion": ""
+      }
+     }
+    },
+    {
+     "llamar": "cambiarCantidadPlan",
+     "args": {
+      "itemId": {
+       "$itemPlan": [
+        "$semana",
+        "Papas"
+       ]
+      },
+      "cantidad": 2.5
+     }
+    },
+    {
+     "llamar": "cambiarCantidadPlan",
+     "args": {
+      "itemId": {
+       "$itemPlan": [
+        "$semana",
+        "Papas"
+       ]
+      },
+      "cantidad": 0
+     },
+     "espera": {
+      "error": "mayor que cero"
+     }
+    },
+    {
+     "llamar": "cambiarTiendaPlan",
+     "args": {
+      "itemId": {
+       "$itemPlan": [
+        "$semana",
+        "Cebolla"
+       ]
+      },
+      "tiendaId": {
+       "$tienda": "Supermercado"
+      }
+     }
+    },
+    {
+     "llamar": "cambiarDescripcionPlan",
+     "args": {
+      "itemId": {
+       "$itemPlan": [
+        "$semana",
+        "Papas"
+       ]
+      },
+      "descripcion": "  Única, bolsa de 5 kg  "
+     }
+    },
+    {
+     "llamar": "cambiarDescripcionPlan",
+     "args": {
+      "itemId": {
+       "$itemPlan": [
+        "$semana",
+        "Cebolla"
+       ]
+      },
+      "descripcion": "Roja"
+     }
+    },
+    {
+     "llamar": "itemsPlan",
+     "args": {
+      "planId": "$semana"
+     },
+     "espera": {
+      "buscar": "Papas",
+      "campos": {
+       "descripcion": "Única, bolsa de 5 kg"
+      }
+     }
+    },
+    {
+     "llamar": "cambiarDescripcionPlan",
+     "args": {
+      "itemId": {
+       "$itemPlan": [
+        "$semana",
+        "Papas"
+       ]
+      },
+      "descripcion": "Única"
+     }
+    },
+    {
+     "llamar": "quitarDePlan",
+     "args": {
+      "itemId": {
+       "$itemPlan": [
+        "$semana",
+        "Jabón"
+       ]
+      }
+     }
+    },
+    {
+     "llamar": "plan",
+     "args": {
+      "id": "$semana"
+     },
+     "espera": {
+      "campos": {
+       "nombre": "Semana",
+       "estado": "activo",
+       "items": 2
+      }
+     }
+    },
+    {
+     "llamar": "planesActivos",
+     "espera": {
+      "largo": 2
+     }
+    },
+    {
+     "llamar": "iniciarCompra",
+     "args": {
+      "planId": "$semana",
+      "fecha": "2026-12-01T10:00:00.000",
+      "monedaId": {
+       "$moneda": "USD"
+      }
+     },
+     "guardar": "compra"
+    },
+    {
+     "llamar": "iniciarCompra",
+     "args": {},
+     "espera": {
+      "error": "Ya hay una compra abierta"
+     }
+    },
+    {
+     "llamar": "eliminarPlan",
+     "args": {
+      "id": "$semana"
+     },
+     "espera": {
+      "error": "compra abierta"
+     }
+    },
+    {
+     "llamar": "agregarACompra",
+     "args": {
+      "compraId": "$compra",
+      "productoIds": [
+       {
+        "$producto": "Plátano"
+       },
+       {
+        "$producto": "Papas"
+       }
+      ]
+     },
+     "espera": {
+      "valor": 1
+     }
+    },
+    {
+     "llamar": "itemsCompra",
+     "args": {
+      "compraId": "$compra"
+     },
+     "espera": {
+      "nombres": [
+       "Papas",
+       "Cebolla",
+       "Plátano"
+      ]
+     }
+    },
+    {
+     "llamar": "itemsCompra",
+     "args": {
+      "compraId": "$compra"
+     },
+     "espera": {
+      "buscar": "Papas",
+      "campos": {
+       "cantidad": 2.5,
+       "planeado": 1,
+       "comprado": 0,
+       "tienda": "Mercado",
+       "precio": null,
+       "descripcion": "Única"
+      }
+     }
+    },
+    {
+     "llamar": "itemsCompra",
+     "args": {
+      "compraId": "$compra"
+     },
+     "espera": {
+      "buscar": "Plátano",
+      "campos": {
+       "cantidad": 1,
+       "planeado": 0,
+       "tienda_id": null,
+       "descripcion": ""
+      }
+     }
+    },
+    {
+     "llamar": "agregarAPlan",
+     "args": {
+      "planId": "$semana",
+      "productoIds": [
+       {
+        "$producto": "Tomate"
+       }
+      ],
+      "tiendaId": {
+       "$tienda": "Mercado"
+      }
+     },
+     "espera": {
+      "valor": 1
+     }
+    },
+    {
+     "llamar": "itemsCompra",
+     "args": {
+      "compraId": "$compra"
+     },
+     "espera": {
+      "buscar": "Tomate",
+      "campos": {
+       "planeado": 1,
+       "comprado": 0,
+       "tienda": "Mercado",
+       "cantidad": 1
+      }
+     }
+    },
+    {
+     "llamar": "cambiarDescripcionPlan",
+     "args": {
+      "itemId": {
+       "$itemPlan": [
+        "$semana",
+        "Tomate"
+       ]
+      },
+      "descripcion": "Italiano"
+     }
+    },
+    {
+     "llamar": "cambiarTiendaPlan",
+     "args": {
+      "itemId": {
+       "$itemPlan": [
+        "$semana",
+        "Tomate"
+       ]
+      },
+      "tiendaId": {
+       "$tienda": "Supermercado"
+      }
+     }
+    },
+    {
+     "llamar": "cambiarCantidadPlan",
+     "args": {
+      "itemId": {
+       "$itemPlan": [
+        "$semana",
+        "Tomate"
+       ]
+      },
+      "cantidad": 2
+     }
+    },
+    {
+     "llamar": "itemsCompra",
+     "args": {
+      "compraId": "$compra"
+     },
+     "espera": {
+      "buscar": "Tomate",
+      "campos": {
+       "descripcion": "Italiano",
+       "tienda": "Supermercado",
+       "cantidad": 2
+      }
+     }
+    },
+    {
+     "llamar": "quitarDeCompra",
+     "args": {
+      "itemId": {
+       "$itemCompra": [
+        "$compra",
+        "Tomate"
+       ]
+      }
+     }
+    },
+    {
+     "llamar": "itemsCompra",
+     "args": {
+      "compraId": "$compra"
+     },
+     "espera": {
+      "noContiene": [
+       "Tomate"
+      ]
+     }
+    },
+    {
+     "llamar": "compraAbierta",
+     "espera": {
+      "campos": {
+       "id": "$compra",
+       "numero": 1,
+       "origen": "",
+       "estado": "abierta",
+       "plan_nombre": "Semana",
+       "moneda_codigo": "USD",
+       "moneda_simbolo": "US$",
+       "items": 3,
+       "comprados": 0,
+       "fecha": "~2026-12-01T10:00:00"
+      }
+     }
+    },
+    {
+     "llamar": "cambiarMonedaCompra",
+     "args": {
+      "compraId": "$compra",
+      "monedaId": {
+       "$moneda": "PEN"
+      }
+     }
+    },
+    {
+     "llamar": "cambiarFechaCompra",
+     "args": {
+      "compraId": "$compra",
+      "fecha": "2026-12-02T08:15:00.000"
+     }
+    },
+    {
+     "llamar": "compra",
+     "args": {
+      "id": "$compra"
+     },
+     "espera": {
+      "campos": {
+       "moneda_simbolo": "S/",
+       "fecha": "~2026-12-02T08:15:00"
+      }
+     }
+    },
+    {
+     "llamar": "marcarComprado",
+     "args": {
+      "itemId": {
+       "$itemCompra": [
+        "$compra",
+        "Papas"
+       ]
+      },
+      "comprado": true
+     }
+    },
+    {
+     "llamar": "cambiarDescripcionPlan",
+     "args": {
+      "itemId": {
+       "$itemPlan": [
+        "$semana",
+        "Papas"
+       ]
+      },
+      "descripcion": "Otra"
+     }
+    },
+    {
+     "llamar": "itemsCompra",
+     "args": {
+      "compraId": "$compra"
+     },
+     "espera": {
+      "buscar": "Papas",
+      "campos": {
+       "descripcion": "Única"
+      }
+     }
+    },
+    {
+     "llamar": "cambiarPrecio",
+     "args": {
+      "itemId": {
+       "$itemCompra": [
+        "$compra",
+        "Papas"
+       ]
+      },
+      "precio": 7.5
+     }
+    },
+    {
+     "llamar": "marcarComprado",
+     "args": {
+      "itemId": {
+       "$itemCompra": [
+        "$compra",
+        "Plátano"
+       ]
+      },
+      "comprado": true
+     }
+    },
+    {
+     "llamar": "cambiarPrecio",
+     "args": {
+      "itemId": {
+       "$itemCompra": [
+        "$compra",
+        "Plátano"
+       ]
+      },
+      "precio": 4.2
+     }
+    },
+    {
+     "llamar": "cambiarPrecio",
+     "args": {
+      "itemId": {
+       "$itemCompra": [
+        "$compra",
+        "Cebolla"
+       ]
+      },
+      "precio": 99
+     }
+    },
+    {
+     "llamar": "cambiarPrecio",
+     "args": {
+      "itemId": {
+       "$itemCompra": [
+        "$compra",
+        "Cebolla"
+       ]
+      },
+      "precio": -1
+     },
+     "espera": {
+      "error": "negativo"
+     }
+    },
+    {
+     "llamar": "cambiarCantidadCompra",
+     "args": {
+      "itemId": {
+       "$itemCompra": [
+        "$compra",
+        "Papas"
+       ]
+      },
+      "cantidad": 3
+     }
+    },
+    {
+     "llamar": "cambiarCantidadCompra",
+     "args": {
+      "itemId": {
+       "$itemCompra": [
+        "$compra",
+        "Papas"
+       ]
+      },
+      "cantidad": -2
+     },
+     "espera": {
+      "error": "mayor que cero"
+     }
+    },
+    {
+     "llamar": "cambiarTiendaCompra",
+     "args": {
+      "itemId": {
+       "$itemCompra": [
+        "$compra",
+        "Plátano"
+       ]
+      },
+      "tiendaId": {
+       "$tienda": "Supermercado"
+      }
+     }
+    },
+    {
+     "llamar": "totalMarcado",
+     "args": {
+      "compraId": "$compra"
+     },
+     "espera": {
+      "valor": 11.7
+     }
+    },
+    {
+     "llamar": "pendientes",
+     "args": {
+      "compraId": "$compra"
+     },
+     "espera": {
+      "valor": 1
+     }
+    },
+    {
+     "llamar": "compraAbierta",
+     "espera": {
+      "campos": {
+       "comprados": 2,
+       "items": 3
+      }
+     }
+    },
+    {
+     "llamar": "cerrarCompra",
+     "args": {
+      "compraId": "$compra",
+      "pendientesAPlanNuevo": true
+     },
+     "guardar": "cierre",
+     "espera": {
+      "campos": {
+       "compra_id": "$compra",
+       "total": 11.7,
+       "plan_nuevo_id": "*"
+      }
+     }
+    },
+    {
+     "llamar": "compra",
+     "args": {
+      "id": "$compra"
+     },
+     "espera": {
+      "campos": {
+       "estado": "cerrada",
+       "cerrada": "*",
+       "total": 11.7,
+       "comprados": 2
+      }
+     }
+    },
+    {
+     "llamar": "compraAbierta",
+     "espera": {
+      "nulo": true
+     }
+    },
+    {
+     "llamar": "comprasCerradas",
+     "espera": {
+      "largo": 1
+     }
+    },
+    {
+     "llamar": "planesActivos",
+     "espera": {
+      "largo": 2,
+      "contiene": [
+       "Limpieza del mes",
+       "Pendientes de Compra # 0001"
+      ]
+     }
+    },
+    {
+     "llamar": "plan",
+     "args": {
+      "id": "$semana"
+     },
+     "espera": {
+      "campos": {
+       "estado": "ejecutado"
+      }
+     }
+    },
+    {
+     "llamar": "itemsPlan",
+     "args": {
+      "planId": "$cierre.plan_nuevo_id"
+     },
+     "espera": {
+      "nombres": [
+       "Cebolla"
+      ]
+     }
+    },
+    {
+     "llamar": "itemsPlan",
+     "args": {
+      "planId": "$cierre.plan_nuevo_id"
+     },
+     "espera": {
+      "buscar": "Cebolla",
+      "campos": {
+       "cantidad": 1,
+       "tienda": "Supermercado",
+       "descripcion": "Roja"
+      }
+     }
+    },
+    {
+     "llamar": "cerrarCompra",
+     "args": {
+      "compraId": "$compra",
+      "pendientesAPlanNuevo": false
+     },
+     "espera": {
+      "error": "ya estaba cerrada"
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Compra sin plan, cancelar y cerrar sin pendientes",
+   "pasos": [
+    {
+     "llamar": "iniciarCompra",
+     "args": {},
+     "guardar": "suelta"
+    },
+    {
+     "llamar": "compraAbierta",
+     "espera": {
+      "campos": {
+       "plan_id": null,
+       "moneda_codigo": "PEN",
+       "items": 0
+      }
+     }
+    },
+    {
+     "llamar": "cancelarCompra",
+     "args": {
+      "compraId": "$suelta"
+     }
+    },
+    {
+     "llamar": "compraAbierta",
+     "espera": {
+      "nulo": true
+     }
+    },
+    {
+     "llamar": "iniciarCompra",
+     "args": {
+      "planId": "$limpieza"
+     },
+     "guardar": "otra"
+    },
+    {
+     "llamar": "agregarACompra",
+     "args": {
+      "compraId": "$otra",
+      "productoIds": [
+       {
+        "$producto": "Detergente"
+       }
+      ]
+     },
+     "espera": {
+      "valor": 1
+     }
+    },
+    {
+     "llamar": "marcarComprado",
+     "args": {
+      "itemId": {
+       "$itemCompra": [
+        "$otra",
+        "Detergente"
+       ]
+      },
+      "comprado": true
+     }
+    },
+    {
+     "llamar": "marcarComprado",
+     "args": {
+      "itemId": {
+       "$itemCompra": [
+        "$otra",
+        "Detergente"
+       ]
+      },
+      "comprado": false
+     }
+    },
+    {
+     "llamar": "pendientes",
+     "args": {
+      "compraId": "$otra"
+     },
+     "espera": {
+      "valor": 1
+     }
+    },
+    {
+     "llamar": "marcarComprado",
+     "args": {
+      "itemId": {
+       "$itemCompra": [
+        "$otra",
+        "Detergente"
+       ]
+      },
+      "comprado": true
+     }
+    },
+    {
+     "llamar": "totalMarcado",
+     "args": {
+      "compraId": "$otra"
+     },
+     "espera": {
+      "valor": 0
+     }
+    },
+    {
+     "llamar": "quitarDeCompra",
+     "args": {
+      "itemId": {
+       "$itemCompra": [
+        "$otra",
+        "Detergente"
+       ]
+      }
+     }
+    },
+    {
+     "llamar": "agregarACompra",
+     "args": {
+      "compraId": "$otra",
+      "productoIds": [
+       {
+        "$producto": "Lejía"
+       }
+      ]
+     }
+    },
+    {
+     "llamar": "marcarComprado",
+     "args": {
+      "itemId": {
+       "$itemCompra": [
+        "$otra",
+        "Lejía"
+       ]
+      },
+      "comprado": true
+     }
+    },
+    {
+     "llamar": "cambiarPrecio",
+     "args": {
+      "itemId": {
+       "$itemCompra": [
+        "$otra",
+        "Lejía"
+       ]
+      },
+      "precio": 5.9
+     }
+    },
+    {
+     "llamar": "cerrarCompra",
+     "args": {
+      "compraId": "$otra",
+      "pendientesAPlanNuevo": true
+     },
+     "espera": {
+      "campos": {
+       "total": 5.9,
+       "plan_nuevo_id": null
+      }
+     }
+    },
+    {
+     "llamar": "comprasCerradas",
+     "espera": {
+      "largo": 2
+     }
+    },
+    {
+     "llamar": "comprasCerradas",
+     "espera": {
+      "primero": {
+       "id": "$otra",
+       "total": 5.9,
+       "plan_nombre": "Limpieza del mes"
+      }
+     }
+    },
+    {
+     "llamar": "planesActivos",
+     "espera": {
+      "largo": 1,
+      "contiene": [
+       "Pendientes de Compra # 0001"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Producto con historial: se oculta y se reactiva",
+   "pasos": [
+    {
+     "definir": "papas",
+     "como": {
+      "$producto": "Papas"
+     }
+    },
+    {
+     "llamar": "eliminarProducto",
+     "args": {
+      "id": "$papas"
+     }
+    },
+    {
+     "llamar": "productos",
+     "espera": {
+      "noContiene": [
+       "Papas"
+      ]
+     }
+    },
+    {
+     "llamar": "itemsCompra",
+     "args": {
+      "compraId": "$compra"
+     },
+     "espera": {
+      "contiene": [
+       "Papas"
+      ]
+     }
+    },
+    {
+     "llamar": "crearProducto",
+     "args": {
+      "nombre": "Papas",
+      "tipoId": {
+       "$tipo": "Vegetales"
+      },
+      "unidad": "kg"
+     },
+     "espera": {
+      "valor": "$papas"
+     }
+    },
+    {
+     "llamar": "productos",
+     "espera": {
+      "contiene": [
+       "Papas"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Planes: renombrar y eliminar",
+   "pasos": [
+    {
+     "llamar": "crearPlan",
+     "args": {
+      "nombre": null
+     },
+     "guardar": "sinNombre"
+    },
+    {
+     "llamar": "plan",
+     "args": {
+      "id": "$sinNombre"
+     },
+     "espera": {
+      "campos": {
+       "nombre": "~Plan del "
+      }
+     }
+    },
+    {
+     "llamar": "renombrarPlan",
+     "args": {
+      "id": "$sinNombre",
+      "nombre": "  "
+     },
+     "espera": {
+      "error": "Escribí el nombre del plan"
+     }
+    },
+    {
+     "llamar": "renombrarPlan",
+     "args": {
+      "id": "$sinNombre",
+      "nombre": "Fiesta"
+     }
+    },
+    {
+     "llamar": "plan",
+     "args": {
+      "id": "$sinNombre"
+     },
+     "espera": {
+      "campos": {
+       "nombre": "Fiesta"
+      }
+     }
+    },
+    {
+     "llamar": "eliminarPlan",
+     "args": {
+      "id": "$sinNombre"
+     }
+    },
+    {
+     "llamar": "plan",
+     "args": {
+      "id": "$sinNombre"
+     },
+     "espera": {
+      "nulo": true
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Equipo de origen de cada dato y número de compra",
+   "pasos": [
+    {
+     "origen": "ipad"
+    },
+    {
+     "llamar": "crearTienda",
+     "args": {
+      "nombre": "Wong"
+     }
+    },
+    {
+     "llamar": "tiendas",
+     "espera": {
+      "buscar": "Wong",
+      "campos": {
+       "origen": "ipad"
+      }
+     }
+    },
+    {
+     "llamar": "crearPlan",
+     "args": {
+      "nombre": "Del iPad"
+     },
+     "guardar": "planIpad"
+    },
+    {
+     "llamar": "plan",
+     "args": {
+      "id": "$planIpad"
+     },
+     "espera": {
+      "campos": {
+       "origen": "ipad"
+      }
+     }
+    },
+    {
+     "llamar": "agregarAPlan",
+     "args": {
+      "planId": "$planIpad",
+      "productoIds": [
+       {
+        "$producto": "Papas"
+       }
+      ],
+      "tiendaId": {
+       "$tienda": "Wong"
+      }
+     },
+     "espera": {
+      "valor": 1
+     }
+    },
+    {
+     "llamar": "itemsPlan",
+     "args": {
+      "planId": "$planIpad"
+     },
+     "espera": {
+      "buscar": "Papas",
+      "campos": {
+       "origen": "ipad",
+       "tienda": "Wong"
+      }
+     }
+    },
+    {
+     "llamar": "cambiarDescripcionPlan",
+     "args": {
+      "itemId": {
+       "$itemPlan": [
+        "$planIpad",
+        "Papas"
+       ]
+      },
+      "descripcion": "Amarilla"
+     }
+    },
+    {
+     "origen": "mac"
+    },
+    {
+     "llamar": "iniciarCompra",
+     "args": {
+      "planId": "$planIpad"
+     },
+     "guardar": "compraMac"
+    },
+    {
+     "llamar": "compra",
+     "args": {
+      "id": "$compraMac"
+     },
+     "espera": {
+      "campos": {
+       "origen": "mac",
+       "numero": 3
+      }
+     }
+    },
+    {
+     "llamar": "itemsCompra",
+     "args": {
+      "compraId": "$compraMac"
+     },
+     "espera": {
+      "buscar": "Papas",
+      "campos": {
+       "origen": "ipad",
+       "descripcion": "Amarilla"
+      }
+     }
+    },
+    {
+     "llamar": "agregarACompra",
+     "args": {
+      "compraId": "$compraMac",
+      "productoIds": [
+       {
+        "$producto": "Cebolla"
+       }
+      ]
+     },
+     "espera": {
+      "valor": 1
+     }
+    },
+    {
+     "llamar": "itemsCompra",
+     "args": {
+      "compraId": "$compraMac"
+     },
+     "espera": {
+      "buscar": "Cebolla",
+      "campos": {
+       "origen": "mac",
+       "planeado": 0
+      }
+     }
+    },
+    {
+     "llamar": "marcarComprado",
+     "args": {
+      "itemId": {
+       "$itemCompra": [
+        "$compraMac",
+        "Papas"
+       ]
+      },
+      "comprado": true
+     }
+    },
+    {
+     "llamar": "cambiarPrecio",
+     "args": {
+      "itemId": {
+       "$itemCompra": [
+        "$compraMac",
+        "Papas"
+       ]
+      },
+      "precio": 3
+     }
+    },
+    {
+     "llamar": "cerrarCompra",
+     "args": {
+      "compraId": "$compraMac",
+      "pendientesAPlanNuevo": true
+     },
+     "guardar": "cierreMac"
+    },
+    {
+     "llamar": "plan",
+     "args": {
+      "id": "$cierreMac.plan_nuevo_id"
+     },
+     "espera": {
+      "campos": {
+       "nombre": "Pendientes de Compra # 0003",
+       "origen": "mac"
+      }
+     }
+    },
+    {
+     "llamar": "exportar",
+     "espera": {
+      "de": "compras",
+      "largo": 3
+     }
+    },
+    {
+     "llamar": "exportar",
+     "espera": {
+      "de": "tiendas",
+      "buscar": "Wong",
+      "campos": {
+       "uid": "tienda:wong",
+       "origen": "ipad"
+      }
+     }
+    },
+    {
+     "llamar": "exportar",
+     "espera": {
+      "de": "productos",
+      "buscar": "Papas",
+      "campos": {
+       "uid": "producto:papas",
+       "tipo_uid": "tipo:vegetales",
+       "activo": 1
+      }
+     }
+    },
+    {
+     "llamar": "exportar",
+     "espera": {
+      "de": "monedas",
+      "buscar": "Sol",
+      "campos": {
+       "uid": "moneda:pen",
+       "codigo": "PEN"
+      }
+     }
+    },
+    {
+     "llamar": "exportar",
+     "espera": {
+      "de": "unidades",
+      "buscar": "Kilo",
+      "campos": {
+       "uid": "unidad:kg",
+       "abreviatura": "Kg"
+      }
+     }
+    },
+    {
+     "origen": ""
+    }
+   ]
+  },
+  {
+   "nombre": "Sincronizar: solo se suma lo que falta",
+   "pasos": [
+    {
+     "llamar": "importar",
+     "args": {
+      "paquete": {
+       "version": 1,
+       "tipos": [
+        {
+         "uid": "tipo:carnes",
+         "nombre": "Carnes",
+         "origen": ""
+        },
+        {
+         "uid": "tipo-iph-1",
+         "nombre": "Bebidas",
+         "origen": "iphone"
+        }
+       ],
+       "tiendas": [
+        {
+         "uid": "t-iph-1",
+         "nombre": "Mercado",
+         "origen": "iphone"
+        },
+        {
+         "uid": "t-iph-2",
+         "nombre": "Tambo",
+         "origen": "iphone"
+        }
+       ],
+       "monedas": [
+        {
+         "uid": "moneda:usd",
+         "codigo": "USD",
+         "nombre": "Dólar estadounidense",
+         "simbolo": "US$",
+         "predeterminada": 0,
+         "origen": ""
+        },
+        {
+         "uid": "m-iph-1",
+         "codigo": "EUR",
+         "nombre": "Euro",
+         "simbolo": "€",
+         "predeterminada": 1,
+         "origen": "iphone"
+        }
+       ],
+       "productos": [
+        {
+         "uid": "producto:papas",
+         "nombre": "Papas",
+         "tipo_uid": "tipo:vegetales",
+         "unidad": "kg",
+         "activo": 1,
+         "origen": ""
+        },
+        {
+         "uid": "p-iph-1",
+         "nombre": "Gaseosa",
+         "tipo_uid": "tipo-iph-1",
+         "unidad": "lt",
+         "activo": 1,
+         "origen": "iphone"
+        }
+       ],
+       "planes": [
+        {
+         "uid": "plan-iph-1",
+         "nombre": "Fiesta iPhone",
+         "creado": "2026-12-04T10:00:00.000",
+         "estado": "activo",
+         "origen": "iphone"
+        }
+       ],
+       "plan_items": [
+        {
+         "uid": "pi-iph-1",
+         "plan_uid": "plan-iph-1",
+         "producto_uid": "p-iph-1",
+         "cantidad": 3,
+         "tienda_uid": "t-iph-2",
+         "origen": "iphone",
+         "descripcion": "Inca Kola 1.5 L"
+        },
+        {
+         "uid": "pi-iph-2",
+         "plan_uid": "plan-iph-1",
+         "producto_uid": "producto:papas",
+         "cantidad": 2,
+         "tienda_uid": "t-iph-1",
+         "origen": "iphone"
+        }
+       ],
+       "compras": [
+        {
+         "uid": "c-iph-1",
+         "numero": 1,
+         "plan_uid": null,
+         "fecha": "2026-12-03T09:00:00.000",
+         "estado": "cerrada",
+         "cerrada": "2026-12-03T10:00:00.000",
+         "total": 12.5,
+         "moneda_uid": "m-iph-1",
+         "origen": "iphone"
+        },
+        {
+         "uid": "c-iph-2",
+         "numero": 2,
+         "plan_uid": null,
+         "fecha": "2026-12-04T09:00:00.000",
+         "estado": "abierta",
+         "cerrada": null,
+         "total": 0,
+         "moneda_uid": "m-iph-1",
+         "origen": "iphone"
+        }
+       ],
+       "compra_items": [
+        {
+         "uid": "ci-iph-1",
+         "compra_uid": "c-iph-1",
+         "producto_uid": "p-iph-1",
+         "cantidad": 2,
+         "tienda_uid": "t-iph-2",
+         "precio": 12.5,
+         "comprado": 1,
+         "planeado": 0,
+         "origen": "iphone"
+        }
+       ],
+       "unidades": [
+        {
+         "uid": "unidad:kg",
+         "nombre": "Kilo",
+         "abreviatura": "Kg",
+         "origen": ""
+        },
+        {
+         "uid": "u-iph-1",
+         "nombre": "Docena",
+         "abreviatura": "doc",
+         "origen": "iphone"
+        },
+        {
+         "uid": "u-iph-2",
+         "nombre": "Kilogramo",
+         "abreviatura": "KG",
+         "origen": "iphone"
+        }
+       ]
+      }
+     },
+     "espera": {
+      "campos": {
+       "tipos": 1,
+       "tiendas": 1,
+       "monedas": 1,
+       "productos": 1,
+       "planes": 1,
+       "plan_items": 2,
+       "compras": 1,
+       "compra_items": 1,
+       "total": 10,
+       "unidades": 1,
+       "completados": 0
+      }
+     }
+    },
+    {
+     "llamar": "importar",
+     "args": {
+      "paquete": {
+       "version": 1,
+       "tipos": [
+        {
+         "uid": "tipo:carnes",
+         "nombre": "Carnes",
+         "origen": ""
+        },
+        {
+         "uid": "tipo-iph-1",
+         "nombre": "Bebidas",
+         "origen": "iphone"
+        }
+       ],
+       "tiendas": [
+        {
+         "uid": "t-iph-1",
+         "nombre": "Mercado",
+         "origen": "iphone"
+        },
+        {
+         "uid": "t-iph-2",
+         "nombre": "Tambo",
+         "origen": "iphone"
+        }
+       ],
+       "monedas": [
+        {
+         "uid": "moneda:usd",
+         "codigo": "USD",
+         "nombre": "Dólar estadounidense",
+         "simbolo": "US$",
+         "predeterminada": 0,
+         "origen": ""
+        },
+        {
+         "uid": "m-iph-1",
+         "codigo": "EUR",
+         "nombre": "Euro",
+         "simbolo": "€",
+         "predeterminada": 1,
+         "origen": "iphone"
+        }
+       ],
+       "productos": [
+        {
+         "uid": "producto:papas",
+         "nombre": "Papas",
+         "tipo_uid": "tipo:vegetales",
+         "unidad": "kg",
+         "activo": 1,
+         "origen": ""
+        },
+        {
+         "uid": "p-iph-1",
+         "nombre": "Gaseosa",
+         "tipo_uid": "tipo-iph-1",
+         "unidad": "lt",
+         "activo": 1,
+         "origen": "iphone"
+        }
+       ],
+       "planes": [
+        {
+         "uid": "plan-iph-1",
+         "nombre": "Fiesta iPhone",
+         "creado": "2026-12-04T10:00:00.000",
+         "estado": "activo",
+         "origen": "iphone"
+        }
+       ],
+       "plan_items": [
+        {
+         "uid": "pi-iph-1",
+         "plan_uid": "plan-iph-1",
+         "producto_uid": "p-iph-1",
+         "cantidad": 3,
+         "tienda_uid": "t-iph-2",
+         "origen": "iphone",
+         "descripcion": "Inca Kola 1.5 L"
+        },
+        {
+         "uid": "pi-iph-2",
+         "plan_uid": "plan-iph-1",
+         "producto_uid": "producto:papas",
+         "cantidad": 2,
+         "tienda_uid": "t-iph-1",
+         "origen": "iphone"
+        }
+       ],
+       "compras": [
+        {
+         "uid": "c-iph-1",
+         "numero": 1,
+         "plan_uid": null,
+         "fecha": "2026-12-03T09:00:00.000",
+         "estado": "cerrada",
+         "cerrada": "2026-12-03T10:00:00.000",
+         "total": 12.5,
+         "moneda_uid": "m-iph-1",
+         "origen": "iphone"
+        },
+        {
+         "uid": "c-iph-2",
+         "numero": 2,
+         "plan_uid": null,
+         "fecha": "2026-12-04T09:00:00.000",
+         "estado": "abierta",
+         "cerrada": null,
+         "total": 0,
+         "moneda_uid": "m-iph-1",
+         "origen": "iphone"
+        }
+       ],
+       "compra_items": [
+        {
+         "uid": "ci-iph-1",
+         "compra_uid": "c-iph-1",
+         "producto_uid": "p-iph-1",
+         "cantidad": 2,
+         "tienda_uid": "t-iph-2",
+         "precio": 12.5,
+         "comprado": 1,
+         "planeado": 0,
+         "origen": "iphone"
+        }
+       ],
+       "unidades": [
+        {
+         "uid": "unidad:kg",
+         "nombre": "Kilo",
+         "abreviatura": "Kg",
+         "origen": ""
+        },
+        {
+         "uid": "u-iph-1",
+         "nombre": "Docena",
+         "abreviatura": "doc",
+         "origen": "iphone"
+        },
+        {
+         "uid": "u-iph-2",
+         "nombre": "Kilogramo",
+         "abreviatura": "KG",
+         "origen": "iphone"
+        }
+       ]
+      }
+     },
+     "espera": {
+      "campos": {
+       "total": 0
+      }
+     }
+    },
+    {
+     "llamar": "tiendas",
+     "espera": {
+      "nombres": [
+       "Mercado",
+       "Supermercado",
+       "Tambo",
+       "Wong"
+      ]
+     }
+    },
+    {
+     "llamar": "tiendas",
+     "espera": {
+      "buscar": "Tambo",
+      "campos": {
+       "origen": "iphone"
+      }
+     }
+    },
+    {
+     "llamar": "tipos",
+     "espera": {
+      "contiene": [
+       "Bebidas"
+      ]
+     }
+    },
+    {
+     "llamar": "productos",
+     "espera": {
+      "buscar": "Gaseosa",
+      "campos": {
+       "tipo_nombre": "Bebidas",
+       "unidad": "lt",
+       "origen": "iphone"
+      }
+     }
+    },
+    {
+     "llamar": "monedas",
+     "espera": {
+      "buscar": "Euro",
+      "campos": {
+       "codigo": "EUR",
+       "predeterminada": 0,
+       "origen": "iphone"
+      }
+     }
+    },
+    {
+     "llamar": "monedaPredeterminada",
+     "espera": {
+      "campos": {
+       "codigo": "PEN"
+      }
+     }
+    },
+    {
+     "llamar": "planesActivos",
+     "espera": {
+      "contiene": [
+       "Fiesta iPhone"
+      ]
+     }
+    },
+    {
+     "llamar": "itemsPlan",
+     "args": {
+      "planId": {
+       "$plan": "Fiesta iPhone"
+      }
+     },
+     "espera": {
+      "nombres": [
+       "Gaseosa",
+       "Papas"
+      ]
+     }
+    },
+    {
+     "llamar": "itemsPlan",
+     "args": {
+      "planId": {
+       "$plan": "Fiesta iPhone"
+      }
+     },
+     "espera": {
+      "buscar": "Papas",
+      "campos": {
+       "cantidad": 2,
+       "tienda": "Mercado",
+       "origen": "iphone",
+       "descripcion": ""
+      }
+     }
+    },
+    {
+     "llamar": "itemsPlan",
+     "args": {
+      "planId": {
+       "$plan": "Fiesta iPhone"
+      }
+     },
+     "espera": {
+      "buscar": "Gaseosa",
+      "campos": {
+       "cantidad": 3,
+       "tienda": "Tambo",
+       "descripcion": "Inca Kola 1.5 L"
+      }
+     }
+    },
+    {
+     "llamar": "unidades",
+     "espera": {
+      "buscar": "Docena",
+      "campos": {
+       "abreviatura": "doc",
+       "origen": "iphone"
+      }
+     }
+    },
+    {
+     "llamar": "unidades",
+     "espera": {
+      "noContiene": [
+       "Kilogramo"
+      ]
+     }
+    },
+    {
+     "llamar": "importar",
+     "args": {
+      "paquete": {
+       "plan_items": [
+        {
+         "uid": "pi-iph-2",
+         "plan_uid": "plan-iph-1",
+         "producto_uid": "producto:papas",
+         "cantidad": 2,
+         "tienda_uid": "t-iph-2",
+         "origen": "iphone",
+         "descripcion": "Amarillas"
+        }
+       ]
+      }
+     },
+     "espera": {
+      "campos": {
+       "completados": 1,
+       "plan_items": 0,
+       "total": 1
+      }
+     }
+    },
+    {
+     "llamar": "itemsPlan",
+     "args": {
+      "planId": {
+       "$plan": "Fiesta iPhone"
+      }
+     },
+     "espera": {
+      "buscar": "Papas",
+      "campos": {
+       "tienda": "Mercado",
+       "descripcion": "Amarillas"
+      }
+     }
+    },
+    {
+     "llamar": "importar",
+     "args": {
+      "paquete": {
+       "plan_items": [
+        {
+         "uid": "otro-uid",
+         "plan_uid": "plan-iph-1",
+         "producto_uid": "producto:papas",
+         "cantidad": 2,
+         "tienda_uid": "t-iph-1",
+         "origen": "iphone",
+         "descripcion": "Blancas"
+        }
+       ]
+      }
+     },
+     "espera": {
+      "campos": {
+       "total": 0
+      }
+     }
+    },
+    {
+     "llamar": "itemsPlan",
+     "args": {
+      "planId": {
+       "$plan": "Fiesta iPhone"
+      }
+     },
+     "espera": {
+      "buscar": "Papas",
+      "campos": {
+       "descripcion": "Amarillas"
+      }
+     }
+    },
+    {
+     "llamar": "comprasCerradas",
+     "espera": {
+      "largo": 4
+     }
+    },
+    {
+     "llamar": "comprasCerradas",
+     "espera": {
+      "primero": {
+       "origen": "iphone",
+       "numero": 1,
+       "total": 12.5,
+       "moneda_codigo": "EUR",
+       "items": 1,
+       "comprados": 1
+      }
+     }
+    },
+    {
+     "llamar": "compraAbierta",
+     "espera": {
+      "nulo": true
+     }
+    },
+    {
+     "llamar": "importar",
+     "args": {
+      "paquete": {
+       "planes": [
+        {
+         "uid": "plan-iph-1",
+         "nombre": "Fiesta iPhone",
+         "creado": "2026-12-04T10:00:00.000",
+         "estado": "ejecutado",
+         "origen": "iphone"
+        }
+       ]
+      }
+     },
+     "espera": {
+      "campos": {
+       "total": 0
+      }
+     }
+    },
+    {
+     "llamar": "planesActivos",
+     "espera": {
+      "noContiene": [
+       "Fiesta iPhone"
+      ]
+     }
+    },
+    {
+     "llamar": "sincronizar",
+     "args": {
+      "paquete": {
+       "tiendas": [
+        {
+         "uid": "t-iph-3",
+         "nombre": "Plaza Norte",
+         "origen": "iphone"
+        }
+       ]
+      }
+     },
+     "espera": {
+      "de": "agregados",
+      "campos": {
+       "tiendas": 1,
+       "total": 1
+      }
+     }
+    },
+    {
+     "llamar": "sincronizar",
+     "args": {
+      "paquete": {}
+     },
+     "espera": {
+      "de": "paquete.tiendas",
+      "contiene": [
+       "Plaza Norte",
+       "Tambo",
+       "Wong"
+      ]
+     }
+    },
+    {
+     "llamar": "sincronizar",
+     "args": {
+      "paquete": {}
+     },
+     "espera": {
+      "de": "agregados",
+      "campos": {
+       "total": 0
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

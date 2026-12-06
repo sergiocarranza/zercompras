@@ -1,0 +1,497 @@
+// Piezas compartidas por varias pantallas (como lib/pantallas/comunes.dart de Flutter).
+import SwiftUI
+
+/// Mensaje centrado para listas vacías.
+struct Vacio: View {
+    let icono: String
+    let texto: String
+    var boton: String? = nil
+    var accion: (() -> Void)? = nil
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Image(systemName: icono).font(.system(size: 48)).foregroundStyle(.secondary)
+            Text(texto).multilineTextAlignment(.center).foregroundStyle(.secondary)
+            // Para agregar algo siempre se usa el «＋» (sin texto); [boton] queda como descripción para VoiceOver.
+            if let boton, let accion {
+                Button(action: accion) { Image(systemName: "plus.circle.fill").font(.system(size: 44)) }
+                    .accessibilityLabel(boton)
+            }
+        }
+        .padding(32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// Selector de tienda compacto (incluye «Sin tienda»).
+struct SelectorTienda: View {
+    let tiendas: [Tienda]
+    let tiendaId: Int?
+    let alCambiar: (Int?) -> Void
+
+    var body: some View {
+        let nombre = tiendas.first { $0.id == tiendaId }?.nombre ?? "Sin tienda"
+        Menu {
+            Button("Sin tienda") { alCambiar(nil) }
+            ForEach(tiendas) { t in Button(t.nombre) { alCambiar(t.id) } }
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: "storefront")
+                Text(nombre).lineLimit(1)
+                Image(systemName: "chevron.down").font(.caption2)
+            }
+            .font(.caption)
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .background(tiendaId == nil ? Color.secondary.opacity(0.12) : Color.accentColor.opacity(0.15),
+                        in: Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// − cantidad + (tocar el número permite escribirla).
+struct ControlCantidad: View {
+    let valor: Double
+    let unidad: String
+    let alCambiar: (Double) -> Void
+    @State private var escribiendo = false
+    @State private var texto = ""
+
+    private var paso: Double { valor >= 1 ? 1 : 0.25 }
+
+    var body: some View {
+        HStack(spacing: 2) {
+            Button { alCambiar(valor - paso) } label: { Image(systemName: "minus.circle") }
+                .disabled(valor - paso <= 0)
+            Button {
+                texto = cantidad(valor)
+                escribiendo = true
+            } label: {
+                Text(cantidadConUnidad(valor, unidad)).font(.subheadline.weight(.semibold)).frame(minWidth: 44)
+            }
+            Button { alCambiar(valor + paso) } label: { Image(systemName: "plus.circle") }
+        }
+        .buttonStyle(.borderless)
+        .sheet(isPresented: $escribiendo) {
+            HojaTexto(titulo: "Cantidad", etiqueta: unidad.isEmpty ? "Cantidad" : "Cantidad (\(unidad))",
+                      teclado: .decimalPad, texto: $texto) { t in
+                if let v = leerNumero(t), v > 0 { alCambiar(v) }
+            }
+        }
+    }
+}
+
+/// Campo numérico con rótulo visible («Cantidad», «Precio»): se graba al salir del campo o con «Listo».
+struct CampoNumero: View {
+    let etiqueta: String
+    var prefijo: String? = nil
+    var sufijo: String? = nil
+    let valor: Double?
+    var decimales = true
+    var permitirVacio = true
+    let alCambiar: (Double?) -> Void
+
+    @State private var texto = ""
+    @FocusState private var enfocado: Bool
+
+    private func mostrar(_ v: Double?) -> String {
+        guard let v else { return "" }
+        return decimales ? String(format: "%.2f", v) : cantidad(v)
+    }
+
+    private func grabar() {
+        let t = texto.trimmingCharacters(in: .whitespaces)
+        let v = leerNumero(t)
+        if (!t.isEmpty && v == nil) || (t.isEmpty && !permitirVacio) {
+            texto = mostrar(valor)
+            return
+        }
+        if v != valor { alCambiar(v) }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(etiqueta).font(.caption2).foregroundStyle(.secondary)
+            HStack(spacing: 4) {
+                if let prefijo { Text(prefijo).font(.callout).foregroundStyle(.secondary) }
+                TextField(etiqueta, text: $texto)
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .focused($enfocado)
+                if let sufijo, !sufijo.isEmpty { Text(sufijo).font(.callout).foregroundStyle(.secondary) }
+            }
+        }
+        .padding(.horizontal, 8).padding(.vertical, 3)
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(enfocado ? Color.accentColor : Color.secondary.opacity(0.4)))
+        // Tocar cualquier parte del recuadro (también el rótulo) abre el teclado.
+        .contentShape(Rectangle())
+        .onTapGesture { enfocado = true }
+        .onAppear { texto = mostrar(valor) }
+        .onChange(of: valor) { _, nuevo in if !enfocado { texto = mostrar(nuevo) } }
+        .onChange(of: enfocado) { _, ahora in if !ahora { grabar() } }
+    }
+}
+
+/// Botón «Listo» sobre el teclado numérico (que no tiene Enter).
+struct TecladoListo: ViewModifier {
+    func body(content: Content) -> some View {
+        content.toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Listo") {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                }
+            }
+        }
+    }
+}
+
+extension View {
+    func tecladoListo() -> some View { modifier(TecladoListo()) }
+}
+
+/// Botón «Guardar»: salvavidas naranja.
+struct BotonGuardar: View {
+    var titulo = "Guardar"
+    let accion: () -> Void
+    var body: some View {
+        Button(action: accion) {
+            Label {
+                Text(titulo)
+            } icon: {
+                Image(systemName: "lifepreserver.fill").foregroundStyle(.orange)
+            }
+        }
+        .tint(.orange)
+    }
+}
+
+/// Botón «Cancelar»: «X» gruesa roja.
+struct BotonCancelar: View {
+    let accion: () -> Void
+    var body: some View {
+        Button(action: accion) {
+            Label {
+                Text("Cancelar")
+            } icon: {
+                Image(systemName: "xmark").fontWeight(.black).foregroundStyle(.red)
+            }
+        }
+        .tint(.red)
+    }
+}
+
+/// Botón chico para pasar un renglón a otra tienda (el nombre de la tienda ya está en el encabezado del grupo).
+struct BotonMoverTienda: View {
+    let tiendas: [Tienda]
+    let tiendaId: Int?
+    let alCambiar: (Int?) -> Void
+
+    var body: some View {
+        Menu {
+            Button { alCambiar(nil) } label: {
+                if tiendaId == nil { Label("Sin tienda", systemImage: "checkmark") } else { Text("Sin tienda") }
+            }
+            ForEach(tiendas) { t in
+                Button { alCambiar(t.id) } label: {
+                    if tiendaId == t.id { Label(t.nombre, systemImage: "checkmark") } else { Text(t.nombre) }
+                }
+            }
+        } label: {
+            Image(systemName: "arrow.left.arrow.right.circle").imageScale(.large)
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel("Pasar a otra tienda")
+    }
+}
+
+/// Hoja chica para escribir un texto, con Cancelar (X roja) y Guardar (salvavidas naranja).
+struct HojaTexto: View {
+    let titulo: String
+    var etiqueta = "Nombre"
+    var teclado: UIKeyboardType = .default
+    @Binding var texto: String
+    let alGuardar: (String) -> Void
+
+    @Environment(\.dismiss) private var cerrar
+    @FocusState private var enfocado: Bool
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField(etiqueta, text: $texto)
+                    .keyboardType(teclado)
+                    .focused($enfocado)
+                    .onSubmit(guardar)
+            }
+            .navigationTitle(titulo)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { BotonCancelar { cerrar() } }
+                ToolbarItem(placement: .confirmationAction) { BotonGuardar { guardar() } }
+            }
+        }
+        .presentationDetents([.height(190)])
+        .onAppear { enfocado = true }
+    }
+
+    private func guardar() {
+        alGuardar(texto)
+        cerrar()
+    }
+}
+
+/// Pide un texto en una hoja chica (nuevo plan, renombrar, nueva categoría, descripción…).
+struct PedirTexto: ViewModifier {
+    let titulo: String
+    @Binding var presente: Bool
+    @Binding var texto: String
+    var etiqueta = "Nombre"
+    let alGuardar: (String) -> Void
+
+    func body(content: Content) -> some View {
+        content.sheet(isPresented: $presente) {
+            HojaTexto(titulo: titulo, etiqueta: etiqueta, texto: $texto, alGuardar: alGuardar)
+        }
+    }
+}
+
+extension View {
+    func pedirTexto(_ titulo: String, presente: Binding<Bool>, texto: Binding<String>, etiqueta: String = "Nombre",
+                    alGuardar: @escaping (String) -> Void) -> some View {
+        modifier(PedirTexto(titulo: titulo, presente: presente, texto: texto, etiqueta: etiqueta, alGuardar: alGuardar))
+    }
+}
+
+/// Título de sección como en Flutter (mayúsculas, color de acento).
+struct TituloSeccion: View {
+    let texto: String
+    var body: some View { Text(texto.uppercased()).font(.caption.weight(.semibold)).foregroundStyle(Color.accentColor) }
+}
+
+/// El ícono de la app (carrito de compras) para mostrar dentro de la app. Igual que LogoZer en Flutter.
+struct LogoZer: View {
+    var lado: CGFloat = 88
+    var conNombre = true
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Image("Logo")
+                .resizable()
+                .frame(width: lado, height: lado)
+                .clipShape(RoundedRectangle(cornerRadius: lado * 0.22, style: .continuous))
+            if conNombre {
+                Text("ZerCompras").font(.title2.weight(.semibold)).padding(.top, 6)
+                Text("v\(Version.numero)").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// Ícono de color del equipo donde se ingresó un dato: computadora azul, celular verde, tablet naranja.
+/// Los datos que vienen con la app (sin origen) no llevan ícono. Igual que IconoOrigen en Flutter.
+/// Botón «＋» para agregar algo: solo el ícono (el texto queda para VoiceOver).
+struct BotonMas: View {
+    let descripcion: String
+    let accion: () -> Void
+    var body: some View {
+        Button(action: accion) { Image(systemName: "plus") }.accessibilityLabel(descripcion)
+    }
+}
+
+/// Botón «ojo» para desplegar o replegar todos los grupos de una lista. Ojo abierto: todo (o algo) está
+/// replegado y al tocarlo se despliega todo. Ojo cerrado: todo está desplegado y al tocarlo se repliega todo.
+struct BotonOjo: View {
+    let todoAbierto: Bool
+    let alTocar: () -> Void
+    var body: some View {
+        Button(action: alTocar) { Image(systemName: todoAbierto ? "eye.slash" : "eye") }
+            .accessibilityLabel(todoAbierto ? "Replegar todo" : "Desplegar todo")
+    }
+}
+
+/// Despliega o repliega todos los grupos: si ya están todos abiertos, los cierra; si no, los abre todos.
+func alternarTodos<K: Hashable>(_ abiertos: inout Set<K>, _ todos: [K]) {
+    if !todos.isEmpty && todos.allSatisfy(abiertos.contains) {
+        abiertos.removeAll()
+    } else {
+        abiertos.formUnion(todos)
+    }
+}
+
+/// Título de la barra superior de cada pestaña: «ZerCompras - v<versión>».
+let tituloApp = "ZerCompras - v\(Version.numero)"
+
+/// El título, chico y pegado a la izquierda de la barra (en lugar del título centrado de iOS).
+struct TituloBarra: View {
+    var body: some View {
+        HStack(spacing: 6) {
+            Image("Logo").resizable().frame(width: 20, height: 20).clipShape(RoundedRectangle(cornerRadius: 4))
+            Text(tituloApp).font(.subheadline.weight(.semibold)).lineLimit(1)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Productos de una tienda (id 0 = «Sin tienda»).
+struct GrupoTienda: Identifiable {
+    let id: Int
+    let nombre: String
+    let items: [Item]
+}
+
+/// Agrupa renglones por tienda: tiendas en orden alfabético y «Sin tienda» al final.
+func agruparPorTienda(_ items: [Item]) -> [GrupoTienda] {
+    var porTienda: [Int: [Item]] = [:]
+    var nombres: [Int: String] = [:]
+    for it in items {
+        let k = it.tiendaId ?? 0
+        porTienda[k, default: []].append(it)
+        nombres[k] = it.tiendaId == nil ? "Sin tienda" : (it.tienda ?? "Tienda")
+    }
+    let orden = porTienda.keys.sorted { a, b in
+        if a == 0 || b == 0 { return b == 0 && a != 0 }
+        return compararTexto(nombres[a]!, nombres[b]!) < 0
+    }
+    return orden.map { GrupoTienda(id: $0, nombre: nombres[$0]!, items: porTienda[$0]!) }
+}
+
+/// Encabezado de un grupo que se abre y se cierra con un toque (categorías, tiendas).
+struct EncabezadoPlegable: View {
+    let titulo: String
+    let abierto: Bool
+    /// Texto a la derecha (por ejemplo «2 de 5»).
+    var detalle: String? = nil
+    /// Muestra una marca de «completo».
+    var completo = false
+    let alTocar: () -> Void
+    /// «＋» propio del grupo: agrega un elemento en ese grupo (no abre ni cierra el grupo).
+    var alAgregar: (() -> Void)? = nil
+    var descripcionAgregar = "Agregar"
+    /// Título como enlace (azul y subrayado).
+    var enlace = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Button(action: alTocar) {
+                HStack(spacing: 8) {
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.bold))
+                        .rotationEffect(.degrees(abierto ? 90 : 0))
+                    // El título y, a su lado, la cantidad (así el «＋» de la derecha queda solo y fácil de tocar).
+                    Text(titulo).font(.subheadline.weight(.semibold))
+                        .foregroundStyle(enlace ? Color(red: 0.12, green: 0.53, blue: 0.90) : Color.accentColor)
+                        .underline(enlace)
+                    if let detalle { Text(detalle).font(.caption).foregroundStyle(.secondary).padding(.leading, 4) }
+                    Spacer()
+                    if completo { Image(systemName: "checkmark.circle.fill") }
+                }
+                .padding(.vertical, 4)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if let alAgregar {
+                Button(action: alAgregar) { Image(systemName: "plus.circle").imageScale(.large) }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(descripcionAgregar)
+            }
+        }
+        .foregroundStyle(Color.accentColor)
+        .textCase(nil)
+        .animation(.easeInOut(duration: 0.15), value: abierto)
+    }
+}
+
+/// Descripción de un renglón (marca, tamaño…). Con alTocar se puede editar; vacía muestra «Agregar descripción».
+struct TextoDescripcion: View {
+    let texto: String
+    var alTocar: (() -> Void)? = nil
+
+    var body: some View {
+        if texto.isEmpty && alTocar == nil {
+            EmptyView()
+        } else if let alTocar {
+            Button(action: alTocar) { etiqueta }.buttonStyle(.borderless)
+        } else {
+            etiqueta
+        }
+    }
+
+    private var etiqueta: some View {
+        let vacia = texto.isEmpty
+        return Label(vacia ? "Agregar descripción" : texto, systemImage: vacia ? "plus" : "text.alignleft")
+            .font(.caption)
+            .italic(!vacia)
+            .foregroundStyle(vacia ? Color.accentColor : Color.secondary)
+            .lineLimit(2)
+    }
+}
+
+/// Nombre del equipo donde se ingresó un dato («la Mac», «el iPhone»…); «» si vino con la app.
+func nombreDeEquipo(_ origen: String) -> String {
+    switch origen {
+    case "mac": return "la Mac"
+    case "iphone": return "el iPhone"
+    case "ipad": return "el iPad"
+    case "android": return "el celular Android"
+    case "android-tablet": return "la tablet Android"
+    case "web": return "la web"
+    default: return origen
+    }
+}
+
+/// «3 producto(s) · ingresado en el iPhone» (sin el equipo si el dato vino con la app).
+func detalleConEquipo(_ detalle: String, _ origen: String) -> String {
+    origen.isEmpty ? detalle : "\(detalle) · ingresado en \(nombreDeEquipo(origen))"
+}
+
+struct IconoOrigen: View {
+    let origen: String
+    var lado: CGFloat = 14
+
+    private var datos: (String, Color, String)? {
+        switch origen {
+        case "mac", "web", "windows", "linux": return ("desktopcomputer", Color(red: 0.12, green: 0.53, blue: 0.90), "la Mac")
+        case "iphone", "android": return ("iphone", Color(red: 0.26, green: 0.63, blue: 0.28), "el iPhone")
+        case "ipad", "android-tablet": return ("ipad", Color(red: 0.98, green: 0.55, blue: 0.0), "el iPad")
+        default: return nil
+        }
+    }
+
+    var body: some View {
+        if let d = datos {
+            Image(systemName: d.0)
+                .font(.system(size: lado))
+                .foregroundStyle(d.1)
+                .accessibilityLabel("Ingresado en \(d.2)")
+        }
+    }
+}
+
+/// Botón ↻ de la barra de arriba: sincroniza con la Mac (sin dirección guardada, abre la pantalla Sincronizar).
+struct BotonSincronizar: View {
+    @EnvironmentObject var conexion: Conexion
+    @EnvironmentObject var avisos: Avisos
+    @State private var configurar = false
+
+    var body: some View {
+        Button {
+            if conexion.direccionMac == nil {
+                configurar = true
+                return
+            }
+            Task {
+                do {
+                    avisos.mostrar(textoResultado(try await conexion.sincronizar()))
+                } catch {
+                    avisos.mostrar(error.localizedDescription)
+                }
+            }
+        } label: {
+            if conexion.sincronizando { ProgressView() } else { Image(systemName: "arrow.triangle.2.circlepath") }
+        }
+        .disabled(conexion.sincronizando)
+        .accessibilityLabel("Sincronizar con la Mac")
+        .sheet(isPresented: $configurar) { NavigationStack { ServidorVista() } }
+    }
+}
