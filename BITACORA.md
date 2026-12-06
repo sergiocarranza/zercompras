@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.15.0 — 6 de diciembre de 2026
+- App de Mac: la ventana abre de 600 de ancho × 750 de alto, centrada (se puede cambiar de tamaño).
+
 ## 1.14.1 — 6 de diciembre de 2026
 - El ícono de la pestaña Planear pasa a naranja: el azul no se leía sobre el fondo gris.
 

@@ -4,9 +4,10 @@ import FlutterMacOS
 class MainFlutterWindow: NSWindow {
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
-    let windowFrame = self.frame
     self.contentViewController = flutterViewController
-    self.setFrame(windowFrame, display: true)
+    // Tamaño al abrir: 600 de ancho × 750 de alto (puntos de pantalla), centrada. Se puede agrandar o achicar.
+    self.setContentSize(NSSize(width: 600, height: 750))
+    self.center()
 
     RegisterGeneratedPlugins(registry: flutterViewController)
 
