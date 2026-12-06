@@ -36,7 +36,7 @@ PARCHE para correcciones, MENOR para funciones nuevas, MAYOR para cambios incomp
 (`Comunes.swift`), con los mismos colores. Ningún ícono nuevo queda gris o sin color.
 
 **Bitácora** (`BITACORA.md`, en la raíz): en cada versión nueva agregar arriba su sección «## X.Y.Z — fecha» con lo que
-cambió, en palabras del usuario. La app de Mac la muestra (tocar el título); no aparece en iPhone, iPad, Android ni web.
+cambió, en palabras del usuario. La app de Mac la muestra (ícono del libro junto al título); no aparece en iPhone, iPad, Android ni web.
 Después de guardar la versión: `git add -A && git commit -m "vX.Y.Z: …" && git tag -a vX.Y.Z -m "Versión X.Y.Z"`.
 
 **Publicar (`//commit`):** los commits y etiquetas quedan solo en la Mac para probarlos. NO se sube nada a GitHub

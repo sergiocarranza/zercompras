@@ -344,13 +344,55 @@ func alternarTodos<K: Hashable>(_ abiertos: inout Set<K>, _ todos: [K]) {
 let tituloApp = "ZerCompras - v\(Version.numero)"
 
 /// El título, chico y pegado a la izquierda de la barra (en lugar del título centrado de iOS).
+/// Tocarlo abre «Acerca de» (título, autor, versión y lenguaje); tocar la ventana la cierra.
 struct TituloBarra: View {
+    @State private var acercaDe = false
+
     var body: some View {
-        HStack(spacing: 6) {
-            Image("Logo").resizable().frame(width: 20, height: 20).clipShape(RoundedRectangle(cornerRadius: 4))
-            Text(tituloApp).font(.subheadline.weight(.semibold)).lineLimit(1)
+        Button { acercaDe.toggle() } label: {
+            HStack(spacing: 6) {
+                Image("Logo").resizable().frame(width: 20, height: 20).clipShape(RoundedRectangle(cornerRadius: 4))
+                Text(tituloApp).font(.subheadline.weight(.semibold)).lineLimit(1)
+            }
         }
+        .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+        .accessibilityHint("Acerca de ZerCompras")
+        .popover(isPresented: $acercaDe) {
+            AcercaDe()
+                .onTapGesture { acercaDe = false }
+                .presentationCompactAdaptation(.popover)
+        }
+    }
+}
+
+/// Ventana «Acerca de» (gemela de mostrarAcercaDe en lib/pantallas/logo.dart).
+struct AcercaDe: View {
+    var body: some View {
+        VStack(spacing: 6) {
+            Image("Logo").resizable().frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 14))
+            Text("ZerCompras").font(.title3.weight(.bold)).padding(.top, 4)
+            Text("Asistente de compras del supermercado").font(.caption).foregroundStyle(.secondary)
+            VStack(spacing: 4) {
+                fila("Autor", "Sergio Carranza")
+                fila("Versión", Version.numero)
+                fila("Lenguaje", "Swift (SwiftUI)")
+            }
+            .padding(.top, 8)
+            Text("Tocá para cerrar").font(.caption2).foregroundStyle(.secondary).padding(.top, 8)
+        }
+        .padding(20)
+        .frame(width: 280)
+        .contentShape(Rectangle())
+    }
+
+    private func fila(_ etiqueta: String, _ valor: String) -> some View {
+        HStack {
+            Text(etiqueta).foregroundStyle(.secondary).frame(width: 80, alignment: .leading)
+            Text(valor)
+            Spacer()
+        }
+        .font(.callout)
     }
 }
 

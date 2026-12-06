@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.17.0 — 6 de diciembre de 2026
+- «Acerca de»: tocar el nombre de la app (arriba a la izquierda) abre una ventana con el título, el autor (Sergio Carranza), la versión y el lenguaje (Dart/Flutter o Swift/SwiftUI). Tocar la ventana la cierra.
+- En la Mac, la bitácora de cambios se abre con el ícono del libro junto al nombre (antes también tocando el nombre).
+
 ## 1.16.2 — 6 de diciembre de 2026
 - Planear (detalle del plan): las tiendas empiezan replegadas y funcionan como acordeón: al abrir una tienda se repliegan las demás. El ojo de arriba despliega o repliega todas.
 - Al agregar un producto se abre solo su tienda; al moverlo a otra tienda se queda abierta la tienda en la que se estaba trabajando.
