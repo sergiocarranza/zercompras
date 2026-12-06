@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.16.2 — 6 de diciembre de 2026
+- Planear (detalle del plan): las tiendas empiezan replegadas y funcionan como acordeón: al abrir una tienda se repliegan las demás. El ojo de arriba despliega o repliega todas.
+- Al agregar un producto se abre solo su tienda; al moverlo a otra tienda se queda abierta la tienda en la que se estaba trabajando.
+
 ## 1.16.1 — 6 de diciembre de 2026
 - Maestros/Tiendas: el número entre paréntesis indica cuántos productos de los planes abiertos faltan comprar en esa tienda (no cuenta lo ya marcado como comprado en la compra en curso, y usa la tienda que tenga ahí).
 

@@ -152,7 +152,8 @@ struct DetallePlan: View {
                         } header: {
                             EncabezadoPlegable(titulo: g.nombre, abierto: abierta, detalle: "\(g.items.count) producto(s)",
                                                alTocar: {
-                                                   if abierta { tiendasAbiertas.remove(g.id) } else { tiendasAbiertas.insert(g.id) }
+                                                   // Acordeón: abrir una tienda repliega las demás.
+                                                   if abierta { tiendasAbiertas.remove(g.id) } else { tiendasAbiertas = [g.id] }
                                                },
                                                alAgregar: {
                                                    tiendaParaAgregar = g.id == 0 ? nil : g.id
@@ -197,7 +198,7 @@ struct DetallePlan: View {
             }
             Spacer()
             BotonMoverTienda(tiendas: tiendas, tiendaId: it.tiendaId) { t in
-                tiendasAbiertas.insert(t ?? 0) // que se vea a dónde pasó
+                // Se queda en la tienda en la que se estaba trabajando (el contador de la otra tienda sube).
                 hacer { try await conexion.repo.cambiarTiendaPlan(itemId: it.id, tiendaId: t) }
             }
             ControlCantidad(valor: it.cantidad, unidad: it.unidad) { v in
@@ -237,7 +238,7 @@ struct DetallePlan: View {
 
     /// Agrega al plan lo pedido en la ventana (producto, tienda, cantidad y descripción) y abre esas tiendas.
     private func agregar(_ renglones: [RenglonPlan]) {
-        for r in renglones { tiendasAbiertas.insert(r.tiendaId ?? 0) }
+        tiendasAbiertas = Set(renglones.map { $0.tiendaId ?? 0 }) // las demás se repliegan
         let repo = conexion.repo
         hacer { try await agregarRenglonesAPlan(repo, planId: planId, renglones) }
     }
@@ -248,7 +249,7 @@ struct DetallePlan: View {
     }
 
     private func todos(_ tiendaId: Int?) {
-        tiendasAbiertas.insert(tiendaId ?? 0)
+        tiendasAbiertas = [tiendaId ?? 0]
         let lista = items
         hacer {
             for it in lista { try await conexion.repo.cambiarTiendaPlan(itemId: it.id, tiendaId: tiendaId) }

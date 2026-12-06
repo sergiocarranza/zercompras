@@ -151,7 +151,9 @@ class _DetallePlanState extends State<DetallePlan> {
         excluir: _items.map((i) => i.productoId).toSet(), tiendaInicial: tiendaId);
     if (r == null || !mounted) return;
     await intentar(context, () => agregarRenglonesAPlan(widget.planId, [r]));
-    _tiendasAbiertas.add(r.tiendaId ?? 0); // que se vea dónde quedó
+    _tiendasAbiertas
+      ..clear()
+      ..add(r.tiendaId ?? 0); // que se vea dónde quedó (las demás se repliegan)
     await _cargar();
   }
 
@@ -165,7 +167,9 @@ class _DetallePlanState extends State<DetallePlan> {
       for (final id in ids) detalles[id] ?? (productoId: id, tiendaId: null, cantidad: 1.0, descripcion: ''),
     ];
     await intentar(context, () => agregarRenglonesAPlan(widget.planId, renglones));
-    _tiendasAbiertas.addAll([for (final r in renglones) r.tiendaId ?? 0]);
+    _tiendasAbiertas
+      ..clear()
+      ..addAll([for (final r in renglones) r.tiendaId ?? 0]);
     await _cargar();
   }
 
@@ -210,13 +214,15 @@ class _DetallePlanState extends State<DetallePlan> {
   }
 
   Future<void> _tienda(Item it, int? tiendaId) async {
-    _tiendasAbiertas.add(tiendaId ?? 0); // que se vea a dónde pasó
+    // Se queda en la tienda en la que se estaba trabajando (el contador de la otra tienda sube).
     await repo.cambiarTiendaPlan(it.id, tiendaId);
     await _cargar();
   }
 
   Future<void> _tiendaParaTodos(int elegida) async {
-    _tiendasAbiertas.add(elegida);
+    _tiendasAbiertas
+      ..clear()
+      ..add(elegida);
     for (final it in _items) {
       await repo.cambiarTiendaPlan(it.id, elegida == 0 ? null : elegida);
     }
@@ -278,7 +284,12 @@ class _DetallePlanState extends State<DetallePlan> {
                         titulo: g.nombre,
                         abierto: _tiendasAbiertas.contains(g.id),
                         alTocar: () => setState(() {
-                          if (!_tiendasAbiertas.remove(g.id)) _tiendasAbiertas.add(g.id);
+                          // Acordeón: abrir una tienda repliega las demás.
+                          if (!_tiendasAbiertas.remove(g.id)) {
+                            _tiendasAbiertas
+                              ..clear()
+                              ..add(g.id);
+                          }
                         }),
                         detalle: '${g.items.length} producto(s)',
                         tooltipAgregar: 'Agregar producto en ${g.nombre}',
