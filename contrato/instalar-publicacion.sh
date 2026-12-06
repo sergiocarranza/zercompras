@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Instala (una sola vez) el agente de macOS que sube ZerCompras a GitHub (rama main y etiquetas) cuando se pide con
-# «/commit» (aviso .git/publicar en ~/ClaudeRoot/zercompras).
+# «//comit» (aviso .git/publicar en ~/ClaudeRoot/zercompras).
 #
 # Uso (en la Terminal del Mac):   zsh ~/ClaudeRoot/zercompras/contrato/instalar-publicacion.sh
 # Para quitarlo:                  zsh ~/ClaudeRoot/zercompras/contrato/instalar-publicacion.sh --quitar
@@ -42,5 +42,5 @@ cat > "$PLIST" <<PLIST
 </dict></plist>
 PLIST
 launchctl bootstrap "$DOMINIO" "$PLIST"
-echo "Listo: los cambios de ZerCompras quedan en la Mac; con «/commit» se suben a GitHub."
+echo "Listo: los cambios de ZerCompras quedan en la Mac; con «//comit» se suben a GitHub."
 echo "Registro: ~/Library/Logs/ZerCompras-publicar.log"

@@ -39,8 +39,8 @@ PARCHE para correcciones, MENOR para funciones nuevas, MAYOR para cambios incomp
 cambió, en palabras del usuario. La app de Mac la muestra (tocar el título); no aparece en iPhone, iPad, Android ni web.
 Después de guardar la versión: `git add -A && git commit -m "vX.Y.Z: …" && git tag -a vX.Y.Z -m "Versión X.Y.Z"`.
 
-**Publicar (`/commit`):** los commits y etiquetas quedan solo en la Mac para probarlos. NO se sube nada a GitHub
-(sergiocarranza/zercompras, privado) hasta que Sergio escriba «/commit». Entonces: confirmar que todo esté guardado
+**Publicar (`//comit`):** los commits y etiquetas quedan solo en la Mac para probarlos. NO se sube nada a GitHub
+(sergiocarranza/zercompras, privado) hasta que Sergio escriba «//comit». Entonces: confirmar que todo esté guardado
 (commit y etiqueta), crear el aviso `touch ~/ClaudeRoot/zercompras/.git/publicar` y esperar: el agente
 `local.zercompras.publicar` de la Mac (`contrato/instalar-publicacion.sh`) sube `main` y las etiquetas y borra el aviso.
 Para comprobar: `git status -sb` sin «ahead» y que el aviso ya no exista. Registro: `~/Library/Logs/ZerCompras-publicar.log`.
