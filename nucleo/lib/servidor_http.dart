@@ -42,6 +42,11 @@ class ServidorZer {
   late final HttpServer _http;
   Future<void> _cola = Future.value();
 
+  /// Aviso para los iPhone/iPad (GET /api/aviso): cambia cuando la Mac pide «Enviar a los equipos» o cuando un
+  /// equipo le sumó datos. Los equipos lo consultan cada pocos segundos y, si cambió, sincronizan.
+  int aviso = DateTime.now().millisecondsSinceEpoch;
+  void avisarEquipos() => aviso++;
+
   ServidorZer(this.almacen, {this.dirWeb, this.registro = print, this.despues});
 
   int get puerto => _http.port;
@@ -73,6 +78,8 @@ class ServidorZer {
         res.statusCode = HttpStatus.noContent;
       } else if (ruta == '/api/version') {
         _json(res, 200, {'app': 'ZerCompras', 'version': versionZer});
+      } else if (ruta == '/api/aviso') {
+        _json(res, 200, {'aviso': aviso});
       } else if (ruta.startsWith('/api/')) {
         await _api(req, ruta.substring(5));
       } else if (req.method == 'GET' || req.method == 'HEAD') {
@@ -119,6 +126,8 @@ class ServidorZer {
         return ejecutar(almacen, metodo, args).whenComplete(() => almacen.origen = anterior);
       });
       _json(req.response, 200, {'resultado': r});
+      // Un equipo le sumó datos a la Mac: que los demás también los traigan.
+      if (metodo == 'sincronizar' && r is Map && (((r['agregados'] as Map?)?['total'] as num?) ?? 0) != 0) aviso++;
       despues?.call(metodo, r);
     } on ErrorZer catch (e) {
       _json(req.response, 400, {'error': e.mensaje});

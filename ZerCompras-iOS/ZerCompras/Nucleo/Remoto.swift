@@ -42,6 +42,16 @@ final class Remoto: Almacen, @unchecked Sendable {
 
     func cerrar() async { sesion.invalidateAndCancel() }
 
+    /// Aviso de la Mac (GET /api/aviso; ver ServidorZer.aviso en Dart), o nil si no responde.
+    func aviso() async -> Int? {
+        var pedido = URLRequest(url: base.appendingPathComponent("api/aviso"))
+        pedido.timeoutInterval = 4
+        guard let (datos, respuesta) = try? await sesion.data(for: pedido),
+              (respuesta as? HTTPURLResponse)?.statusCode == 200,
+              let j = try? JSONSerialization.jsonObject(with: datos) as? [String: Any] else { return nil }
+        return valorInt(j["aviso"])
+    }
+
     /// Comprueba que la dirección responde y es un servidor de ZerCompras. Devuelve su versión.
     func probar() async throws -> String {
         let host = base.host ?? ""

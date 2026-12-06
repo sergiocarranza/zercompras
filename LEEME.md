@@ -33,6 +33,11 @@ Swift. Todo junto: `zsh ~/ClaudeRoot/zercompras/contrato/probar.sh`. Reglas para
 2. En el iPhone o iPad: **Maestros → ⚙︎ → Dirección de la Mac** → esa dirección → **Sincronizar ahora**. Después alcanza
    con el botón ↻ de arriba en cualquier pestaña. Fuera de casa: con Tailscale encendido en los dos, el nombre de la Mac en
    Tailscale (`mi-mac.tu-red.ts.net`). iOS pide permiso para usar la red local: Permitir.
+3. **Solos:** el iPhone/iPad (y Android) sincronizan sin tocar nada al abrir ZerCompras y cada 30 segundos mientras
+   está abierta; cada 5 segundos preguntan a la Mac si hay aviso (`GET /api/aviso`, liviano). En la Mac, **Maestros → ⚙︎
+   → Enviar a los equipos** cambia ese aviso y los equipos abiertos sincronizan en unos segundos (también cuando otro
+   equipo le sumó datos a la Mac). Si llega algo nuevo aparece «Llegaron N datos nuevos de la Mac»; si no, las pantallas
+   no se recargan. Con la app cerrada no se puede: iOS no deja recibir conexiones y el push de Apple pide la cuenta paga.
 
 **Qué se suma y qué no:**
 - Se suma todo lo que falte del otro lado: categorías, tiendas, monedas, productos, planes (con sus productos) y compras

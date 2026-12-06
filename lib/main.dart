@@ -130,7 +130,7 @@ class Inicio extends StatefulWidget {
   State<Inicio> createState() => _InicioState();
 }
 
-class _InicioState extends State<Inicio> {
+class _InicioState extends State<Inicio> with WidgetsBindingObserver {
   int _pestana = 0;
   // Cambia cada vez que se elige una pestaña (o cambia el almacén), para que la pantalla recargue sus datos.
   final List<int> _generacion = [0, 0, 0, 0];
@@ -141,12 +141,29 @@ class _InicioState extends State<Inicio> {
   void initState() {
     super.initState();
     Conexion.cambios.addListener(_recargarTodo);
+    // iPhone/iPad/Android: sincroniza solo con la Mac mientras la app está abierta.
+    WidgetsBinding.instance.addObserver(this);
+    Conexion.alLlegarDatos = (m) => mensajero.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(m), duration: const Duration(seconds: 4), persist: false));
+    Conexion.iniciarAutomatico();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    Conexion.detenerAutomatico();
     Conexion.cambios.removeListener(_recargarTodo);
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState estado) {
+    if (estado == AppLifecycleState.resumed) {
+      Conexion.iniciarAutomatico();
+    } else if (estado == AppLifecycleState.paused) {
+      Conexion.detenerAutomatico();
+    }
   }
 
   void _recargarTodo() => setState(() {

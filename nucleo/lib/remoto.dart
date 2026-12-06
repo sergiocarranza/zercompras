@@ -42,6 +42,17 @@ class RepositorioRemoto implements Almacen {
   @override
   String get descripcion => 'Servidor central: ${base.host}${base.hasPort ? ':${base.port}' : ''}';
 
+  /// Aviso de la Mac (GET /api/aviso; ver ServidorZer.aviso), o null si no responde.
+  Future<int?> aviso() async {
+    try {
+      final r = await _cliente.get(base.resolve('api/aviso')).timeout(const Duration(seconds: 4));
+      if (r.statusCode != 200) return null;
+      return ((jsonDecode(utf8.decode(r.bodyBytes)) as Map)['aviso'] as num?)?.toInt();
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Comprueba que la dirección responde y es un servidor de ZerCompras. Devuelve su versión.
   Future<String> probar() async {
     final http.Response r;

@@ -125,6 +125,26 @@ class _PantallaSincronizarState extends State<PantallaSincronizar> {
           isThreeLine: true,
         ),
       ),
+      if (dir != null) ...[
+        const SizedBox(height: 12),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.icon(
+            onPressed: () => avisar(
+                context,
+                Conexion.enviarALosEquipos()
+                    ? 'Listo: los iPhone/iPad con ZerCompras abierta sincronizan en unos segundos.'
+                    : 'Esta Mac no está recibiendo sincronizaciones.'),
+            icon: const Icon(Icons.send_to_mobile),
+            label: const Text('Enviar a los equipos'),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+            'Los iPhone/iPad también sincronizan solos: al abrir ZerCompras y cada 30 segundos mientras está '
+            'abierta (si tienen escrita la dirección de esta Mac).',
+            style: tema.textTheme.bodySmall),
+      ],
     ];
   }
 

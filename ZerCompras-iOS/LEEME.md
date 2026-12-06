@@ -32,7 +32,7 @@ datos. La versión es la misma en las dos (`zercompras/contrato/version.json`, s
 ## Datos y sincronización con la Mac
 
 - Cada equipo tiene su propia base SQLite (`Application Support/zercompras.db`), con el mismo esquema que la de Flutter.
-- **Sincronizar:** el botón ↻ de arriba (o Maestros → ⚙︎) manda a la Mac lo que ella no tiene y se trae lo que falta.
+- **Sincronizar:** el botón ↻ de arriba (o Maestros → ⚙︎) manda a la Mac lo que ella no tiene y se trae lo que falta. Además sincroniza **sola** al abrirse y cada 30 s mientras está abierta, y en segundos cuando la Mac toca «Enviar a los equipos» (consulta `GET /api/aviso` cada 5 s; `Conexion.iniciarAutomatico`).
   Solo se suma: no se pisa ni se borra nada (solo se completan tienda y descripción vacías de los productos del plan). La Mac tiene que tener ZerCompras abierta; la dirección (por ejemplo
   `mi-mac.local`, o el nombre en Tailscale fuera de casa) se escribe una vez en Maestros → ⚙︎.
 - Cada dato muestra dónde se ingresó: computadora azul (Mac), celular verde (iPhone), tablet naranja (iPad).

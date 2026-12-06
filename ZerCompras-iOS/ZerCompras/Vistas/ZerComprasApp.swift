@@ -6,13 +6,22 @@ import SwiftUI
 struct ZerComprasApp: App {
     @StateObject private var conexion = Conexion()
     @StateObject private var avisos = Avisos()
+    @Environment(\.scenePhase) private var fase
 
     var body: some Scene {
         WindowGroup {
             Raiz()
                 .environmentObject(conexion)
                 .environmentObject(avisos)
-                .task { await conexion.abrir() }
+                .task {
+                    await conexion.abrir()
+                    // Sincroniza solo con la Mac mientras la app está abierta.
+                    conexion.alLlegarDatos = { [weak a = avisos] m in a?.mostrar(m) }
+                    conexion.iniciarAutomatico()
+                }
+        }
+        .onChange(of: fase) { _, f in
+            if f == .active { conexion.iniciarAutomatico() } else if f == .background { conexion.detenerAutomatico() }
         }
     }
 }

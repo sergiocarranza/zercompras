@@ -12,3 +12,5 @@ Future<String> iniciarPuntoDeEncuentro(Almacen almacen, {void Function()? alReci
     Future.error(const ErrorZer('La versión web no puede recibir sincronizaciones.'));
 
 String direccionDeEstaMac() => '';
+
+bool avisarEquipos() => false;

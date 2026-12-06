@@ -2,6 +2,11 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.16.0 — 6 de diciembre de 2026
+- Sincronización automática: el iPhone/iPad (y Android) sincronizan solos al abrir ZerCompras y cada 30 segundos mientras está abierta.
+- En la Mac, Maestros → ⚙︎ → «Enviar a los equipos»: los iPhone/iPad con la app abierta sincronizan en unos segundos. También cuando otro equipo le suma datos a la Mac.
+- Aviso «Llegaron N datos nuevos de la Mac»; si no llegó nada, las pantallas no se recargan.
+
 ## 1.15.0 — 6 de diciembre de 2026
 - App de Mac: la ventana abre de 600 de ancho × 750 de alto, centrada (se puede cambiar de tamaño).
 

@@ -38,6 +38,12 @@ Future<String> iniciarPuntoDeEncuentro(Almacen almacen, {void Function()? alReci
   return direccionDeEstaMac();
 }
 
+/// Pide a los iPhone/iPad con ZerCompras abierta que sincronicen ya (cambia el aviso del punto de encuentro).
+bool avisarEquipos() {
+  _servidor?.avisarEquipos();
+  return _servidor != null;
+}
+
 /// «nombre-de-la-mac.local» (lo que se escribe en el iPhone/iPad estando en la misma red Wi-Fi).
 String direccionDeEstaMac() {
   var h = Platform.localHostname;

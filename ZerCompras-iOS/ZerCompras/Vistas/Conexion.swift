@@ -50,14 +50,64 @@ final class Conexion: ObservableObject {
         }
     }
 
+    // ------------------------------------------------------------ sincronización automática
+    // Mientras la app está abierta, consulta a la Mac cada 5 s (GET /api/aviso, muy liviano) y sincroniza si la Mac
+    // avisó («Enviar a los equipos» o datos nuevos de otro equipo); además, cada 30 s y al abrir la app.
+    // Igual que Conexion.iniciarAutomatico en Flutter.
+
+    /// Para avisar en pantalla cuando llegan datos solos («Llegaron 3 datos nuevos de la Mac.»).
+    var alLlegarDatos: (@MainActor (String) -> Void)?
+    private var reloj: Task<Void, Never>?
+    private var ultimoAviso: Int?
+    private var segundos = 0
+    private var ocupado = false
+
+    func iniciarAutomatico() {
+        reloj?.cancel()
+        segundos = 0
+        reloj = Task { [weak self] in
+            var forzar = true
+            while !Task.isCancelled {
+                await self?.tic(forzar: forzar)
+                forzar = false
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+            }
+        }
+    }
+
+    func detenerAutomatico() {
+        reloj?.cancel()
+        reloj = nil
+    }
+
+    private func tic(forzar: Bool) async {
+        guard almacen != nil, !ocupado, !sincronizando, let u = direccionMac else { return }
+        ocupado = true
+        defer { ocupado = false }
+        segundos += 5
+        let mac = Remoto(base: u, espera: 10)
+        let a = await mac.aviso()
+        await mac.cerrar()
+        guard let a else { return }
+        let avisoNuevo = ultimoAviso != nil && ultimoAviso != a
+        ultimoAviso = a
+        guard forzar || avisoNuevo || segundos >= 30 else { return }
+        segundos = 0
+        // Sin Mac a la vista: se vuelve a intentar en el próximo turno, sin molestar.
+        guard let r = try? await sincronizar(direccion: u, automatica: true), r.aca > 0 else { return }
+        alLlegarDatos?(r.aca == 1 ? "Llegó 1 dato nuevo de la Mac." : "Llegaron \(r.aca) datos nuevos de la Mac.")
+    }
+
     /// Manda a la Mac lo que ella no tiene y suma acá lo que falta. Devuelve cuánto se sumó de cada lado.
-    func sincronizar(direccion: URL? = nil) async throws -> (aca: Int, enMac: Int) {
+    /// automatica: si no llegó nada nuevo, las pantallas no se recargan (no se pierde lo que se está haciendo).
+    func sincronizar(direccion: URL? = nil, automatica: Bool = false) async throws -> (aca: Int, enMac: Int) {
         guard let local = almacen else { throw ErrorZer("Los datos de este equipo no están abiertos.") }
         guard let u = direccion ?? direccionMac else {
             throw ErrorZer("Falta la dirección de la Mac (Maestros → Sincronizar).")
         }
-        sincronizando = true
-        defer { sincronizando = false }
+        // La ruedita del botón ↻ solo gira cuando se sincroniza a mano.
+        if !automatica { sincronizando = true }
+        defer { if !automatica { sincronizando = false } }
         let mac = Remoto(base: u, espera: 40)
         mac.origen = local.origen
         defer { Task { await mac.cerrar() } }
@@ -71,7 +121,7 @@ final class Conexion: ObservableObject {
         let aca = try await local.importar(paquete: (r["paquete"] as? [String: Any]) ?? [:])
         let enMac = valorInt((r["agregados"] as? [String: Any])?["total"]) ?? 0
         UserDefaults.standard.set(Date(), forKey: Conexion.claveUltima)
-        generacion += 1
+        if !automatica || (aca["total"] ?? 0) > 0 { generacion += 1 }
         return (aca["total"] ?? 0, enMac)
     }
 }
