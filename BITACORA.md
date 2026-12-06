@@ -1,0 +1,74 @@
+# Bitácora de cambios de ZerCompras
+
+Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
+
+## 1.13.0 — 6 de diciembre de 2026
+- Bitácora de cambios dentro de la app de Mac: tocar el título «ZerCompras - v…» o el ícono del libro junto a él. No aparece en iPhone, iPad, Android ni web.
+- El proyecto queda en un solo repositorio de GitHub (sergiocarranza/zercompras, privado): la app SwiftUI pasó a `zercompras/ZerCompras-iOS`.
+
+## 1.12.2
+- Los ＋ de los encabezados (categorías, tiendas) quedan alineados y pegados al borde derecho, en una sola columna.
+
+## 1.12.1
+- Maestros: la cantidad de elementos aparece entre paréntesis; los ＋ alineados a la derecha.
+
+## 1.12.0
+- Comprar: aparece el teclado para el precio; casilla resuelto/pendiente a la derecha del precio; filas más compactas.
+- Maestros/Productos: la categoría es un enlace azul subrayado que despliega o repliega; la cantidad va junto al nombre.
+- Categorías, Tiendas, Unidades y Monedas: filas más bajas y la cantidad al medio, para tocar el ＋ con facilidad.
+
+## 1.11.3
+- El título de la barra superior va pegado a la izquierda y más chico.
+
+## 1.11.2
+- Comprar: Cancelar (X roja, a la izquierda) y Salvar (salvavidas naranja, a la derecha) en cada producto planeado.
+
+## 1.11.0
+- Un ＋ en cada encabezado de categoría o tienda agrega un elemento en ese grupo.
+- El ojo (desplegar/replegar todo) pasa a la izquierda de las pestañas y el ＋ a la derecha.
+
+## 1.10.2
+- El aviso de abajo (con «Deshacer») ya no se queda pegado: desaparece a los 5 segundos.
+
+## 1.10.1
+- El ojo aparece en todas las pestañas de Maestros: muestra u oculta los detalles.
+
+## 1.10.0
+- Comprar: se elige cuál plan abierto se va a comprar.
+- Para agregar siempre hay un ícono ＋; se quitaron los botones «Agregar producto», «Agregar categoría», etc.
+
+## 1.9.0
+- Maestros/Productos: categorías replegadas que se abren de a una (acordeón).
+- ＋ a la izquierda de las pestañas y un ojo a la derecha para desplegar o replegar todo.
+
+## 1.8.2
+- La barra de pestañas de abajo siempre visible, también dentro de un plan o una compra.
+- Barra superior: «ZerCompras - v<versión>».
+
+## 1.8.1
+- La ventana para agregar al plan pide, en orden: Categoría, Producto, Cantidad y Tienda.
+
+## 1.8.0
+- Al agregar un producto al plan se abre una ventana para la categoría, la tienda y la cantidad.
+
+## 1.7.3
+- Planear y Comprar: ya no se repite el nombre de la tienda en cada fila.
+- Íconos de Salvar (salvavidas naranja) y Cancelar (X roja gruesa).
+
+## 1.7.2
+- La versión aparece en la barra superior; Planear y Comprar muestran las tiendas replegadas.
+
+## 1.7.1
+- Corregido el error «duplicate column name: descripcion» al abrir la app de Mac.
+
+## 1.7.0
+- Al agregar productos al plan, las categorías aparecen replegadas.
+- Comprar muestra todos los productos del plan, agrupados por tienda y replegados.
+- Las tiendas se sincronizan.
+- Maestro de unidades: Kilo = Kg, Gramos = g, Unidad = und, Paquete = Paq, Bolsa = Bag.
+
+## 1.6.0
+- Descripción opcional al agregar un producto a un plan.
+
+## Antes de 1.6.0
+- Versiones iniciales: planes, compras, historial, maestros, monedas y sincronización Mac ↔ iPhone/iPad (sin detalle en esta bitácora).

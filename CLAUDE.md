@@ -32,6 +32,10 @@ mismo JSON de salida) es la referencia común.
 `node ~/ClaudeRoot/zercompras/contrato/sincronizar.mjs` (núcleo, pubspec, servidor, Version.swift y proyecto Xcode).
 PARCHE para correcciones, MENOR para funciones nuevas, MAYOR para cambios incompatibles.
 
+**Bitácora** (`BITACORA.md`, en la raíz): en cada versión nueva agregar arriba su sección «## X.Y.Z — fecha» con lo que
+cambió, en palabras del usuario. La app de Mac la muestra (tocar el título); no aparece en iPhone, iPad, Android ni web.
+Después de guardar la versión: `git add -A && git commit -m "vX.Y.Z: …" && git tag -a vX.Y.Z -m "Versión X.Y.Z"`.
+
 **Ícono** (carrito de compras): `assets/icono/dibujar.py` genera `icono.png` (y el primer plano de Android).
 `python3 assets/icono/aplicar.py` lo pone en todas las plataformas de Flutter (iOS, Android, Mac, web) y en la app
 iOS nativa (AppIcon y el logo `Logo` que se ve dentro de la app); `preparar.sh` además corre `flutter_launcher_icons`.
