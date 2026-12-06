@@ -36,6 +36,12 @@ PARCHE para correcciones, MENOR para funciones nuevas, MAYOR para cambios incomp
 cambió, en palabras del usuario. La app de Mac la muestra (tocar el título); no aparece en iPhone, iPad, Android ni web.
 Después de guardar la versión: `git add -A && git commit -m "vX.Y.Z: …" && git tag -a vX.Y.Z -m "Versión X.Y.Z"`.
 
+**Publicar (`/commit`):** los commits y etiquetas quedan solo en la Mac para probarlos. NO se sube nada a GitHub
+(sergiocarranza/zercompras, privado) hasta que Sergio escriba «/commit». Entonces: confirmar que todo esté guardado
+(commit y etiqueta), crear el aviso `touch ~/ClaudeRoot/zercompras/.git/publicar` y esperar: el agente
+`local.zercompras.publicar` de la Mac (`contrato/instalar-publicacion.sh`) sube `main` y las etiquetas y borra el aviso.
+Para comprobar: `git status -sb` sin «ahead» y que el aviso ya no exista. Registro: `~/Library/Logs/ZerCompras-publicar.log`.
+
 **Ícono** (carrito de compras): `assets/icono/dibujar.py` genera `icono.png` (y el primer plano de Android).
 `python3 assets/icono/aplicar.py` lo pone en todas las plataformas de Flutter (iOS, Android, Mac, web) y en la app
 iOS nativa (AppIcon y el logo `Logo` que se ve dentro de la app); `preparar.sh` además corre `flutter_launcher_icons`.
