@@ -12,6 +12,7 @@ enum ColorIcono {
     static let unidad = Color(red: 0.000, green: 0.514, blue: 0.561)   // unidades (verde azulado)
     static let moneda = Color(red: 0.976, green: 0.659, blue: 0.145)   // monedas (ámbar)
     static let producto = Color(red: 0.263, green: 0.627, blue: 0.278)   // productos, carrito (verde claro)
+    static let planear = Color(red: 0.961, green: 0.486, blue: 0.000)   // pestaña Planear (naranja)
     static let nota = Color(red: 0.224, green: 0.286, blue: 0.671)   // planes, descripciones (índigo)
     static let recibo = Color(red: 0.427, green: 0.298, blue: 0.255)   // historial (marrón)
     static let mover = Color(red: 0.557, green: 0.141, blue: 0.667)   // cambiar de tienda (violeta)

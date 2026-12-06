@@ -181,7 +181,7 @@ class _InicioState extends State<Inicio> {
         selectedIndex: _pestana,
         onDestinationSelected: _ir,
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.edit_note_outlined, color: ColoresIcono.nota), selectedIcon: Icon(Icons.edit_note, color: ColoresIcono.nota), label: 'Planear'),
+          NavigationDestination(icon: Icon(Icons.edit_note_outlined, color: ColoresIcono.planear), selectedIcon: Icon(Icons.edit_note, color: ColoresIcono.planear), label: 'Planear'),
           NavigationDestination(icon: Icon(Icons.shopping_cart_outlined, color: ColoresIcono.producto), selectedIcon: Icon(Icons.shopping_cart, color: ColoresIcono.producto), label: 'Comprar'),
           NavigationDestination(icon: Icon(Icons.receipt_long_outlined, color: ColoresIcono.recibo), selectedIcon: Icon(Icons.receipt_long, color: ColoresIcono.recibo), label: 'Historial'),
           NavigationDestination(icon: Icon(Icons.inventory_2_outlined, color: ColoresIcono.producto), selectedIcon: Icon(Icons.inventory_2, color: ColoresIcono.producto), label: 'Maestros'),

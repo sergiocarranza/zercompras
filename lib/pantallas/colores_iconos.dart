@@ -11,6 +11,7 @@ abstract final class ColoresIcono {
   static const unidad = Color(0xFF00838F);     // unidades (verde azulado)
   static const moneda = Color(0xFFF9A825);     // monedas (ámbar)
   static const producto = Color(0xFF43A047);   // productos, carrito (verde claro)
+  static const planear = Color(0xFFF57C00);   // pestaña Planear (naranja: se lee sobre el fondo gris)
   static const nota = Color(0xFF3949AB);       // planes, descripciones (índigo)
   static const recibo = Color(0xFF6D4C41);     // historial (marrón)
   static const mover = Color(0xFF8E24AA);      // cambiar de tienda (violeta)

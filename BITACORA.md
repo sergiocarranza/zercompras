@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.14.1 — 6 de diciembre de 2026
+- El ícono de la pestaña Planear pasa a naranja: el azul no se leía sobre el fondo gris.
+
 ## 1.14.0 — 6 de diciembre de 2026
 - Planear: el ＋ para agregar producto pasa a la barra de arriba; ya no flota abajo tapando la lista cuando es larga (en iPhone/iPad nativo ya estaba arriba).
 - Todos los íconos son de color, según su función: ＋ verde, eliminar rojo, ojo azul, sincronizar celeste, tiendas naranja, categorías morado, unidades verde azulado, monedas ámbar, planes índigo, historial marrón, mover de tienda violeta, ajustes y flechas gris azulado, predeterminada dorado.
