@@ -599,11 +599,22 @@ class _Tiendas extends StatelessWidget {
         icono: Icons.storefront_outlined,
         heroTag: 'fab-tiendas',
         cargar: () async {
-          // Detalle: cuántos productos de los planes activos se compran en esa tienda.
+          // Contador: cuántos productos de los planes abiertos faltan comprar en esa tienda. El plan que se está
+          // comprando cuenta por su compra abierta (sin lo ya comprado y con la tienda que tenga ahí).
           final porTienda = <int, int>{};
+          void sumar(int? t) {
+            if (t != null) porTienda[t] = (porTienda[t] ?? 0) + 1;
+          }
+          final abierta = await repo.compraAbierta();
           for (final p in await repo.planesActivos()) {
-            for (final it in await repo.itemsPlan(p.id)) {
-              if (it.tiendaId != null) porTienda[it.tiendaId!] = (porTienda[it.tiendaId!] ?? 0) + 1;
+            if (abierta != null && abierta.planId == p.id) {
+              for (final it in await repo.itemsCompra(abierta.id)) {
+                if (it.planeado && !it.comprado) sumar(it.tiendaId);
+              }
+            } else {
+              for (final it in await repo.itemsPlan(p.id)) {
+                sumar(it.tiendaId);
+              }
             }
           }
           return [

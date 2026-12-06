@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.16.1 — 6 de diciembre de 2026
+- Maestros/Tiendas: el número entre paréntesis indica cuántos productos de los planes abiertos faltan comprar en esa tienda (no cuenta lo ya marcado como comprado en la compra en curso, y usa la tienda que tenga ahí).
+
 ## 1.16.0 — 6 de diciembre de 2026
 - Sincronización automática: el iPhone/iPad (y Android) sincronizan solos al abrir ZerCompras y cada 30 segundos mientras está abierta.
 - En la Mac, Maestros → ⚙︎ → «Enviar a los equipos»: los iPhone/iPad con la app abierta sincronizan en unos segundos. También cuando otro equipo le suma datos a la Mac.

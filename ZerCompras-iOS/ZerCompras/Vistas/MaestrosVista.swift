@@ -309,11 +309,19 @@ struct NombresLista: View {
                          detalle: "(\(productos.filter { $0.tipoId == t.id }.count))")
                 }
             } else {
-                // Detalle: cuántos productos de los planes activos se compran en esa tienda.
+                // Contador: cuántos productos de los planes abiertos faltan comprar en esa tienda. El plan que se
+                // está comprando cuenta por su compra abierta (sin lo ya comprado y con la tienda que tenga ahí).
                 var porTienda: [Int: Int] = [:]
+                let abierta = try await repo.compraAbierta()
                 for p in try await repo.planesActivos() {
-                    for it in try await repo.itemsPlan(planId: p.id) {
-                        if let t = it.tiendaId { porTienda[t, default: 0] += 1 }
+                    if let c = abierta, c.planId == p.id {
+                        for it in try await repo.itemsCompra(compraId: c.id) where it.planeado && !it.comprado {
+                            if let t = it.tiendaId { porTienda[t, default: 0] += 1 }
+                        }
+                    } else {
+                        for it in try await repo.itemsPlan(planId: p.id) {
+                            if let t = it.tiendaId { porTienda[t, default: 0] += 1 }
+                        }
                     }
                 }
                 filas = try await repo.tiendas().map { t in
