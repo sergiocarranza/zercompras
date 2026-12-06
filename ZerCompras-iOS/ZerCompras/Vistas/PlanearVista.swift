@@ -218,14 +218,14 @@ struct DetallePlan: View {
             BotonMas(descripcion: "Agregar producto") { tiendaParaAgregar = nil; agregandoUno = true }
         }
         ToolbarItem(placement: .primaryAction) {
-            Button { agregando = true } label: { Label("Desde la lista", systemImage: "text.badge.plus") }
+            Button { agregando = true } label: { Label("Desde la lista", systemImage: "text.badge.plus") }.tint(ColorIcono.nota)
         }
         if !items.isEmpty && !tiendas.isEmpty {
             ToolbarItem(placement: .secondaryAction) {
                 Menu {
                     Button("Sin tienda") { todos(nil) }
                     ForEach(tiendas) { t in Button(t.nombre) { todos(t.id) } }
-                } label: { Label("Tienda para todos", systemImage: "storefront") }
+                } label: { Label("Tienda para todos", systemImage: "storefront") }.tint(ColorIcono.tienda)
             }
         }
     }

@@ -90,7 +90,7 @@ struct SelectorProductos: View {
                     } label: {
                         // Listo: un tilde y cuántos se eligieron.
                         HStack(spacing: 4) {
-                            Image(systemName: "checkmark")
+                            Image(systemName: "checkmark").foregroundStyle(ColorIcono.agregar)
                             if !elegidos.isEmpty { Text("\(elegidos.count)") }
                         }
                     }
@@ -143,7 +143,7 @@ struct SelectorProductos: View {
         } label: {
             HStack {
                 Image(systemName: marcado ? "checkmark.square.fill" : "square")
-                    .foregroundStyle(ya ? Color.secondary : Color.accentColor)
+                    .foregroundStyle(ya ? ColorIcono.info : ColorIcono.agregar)
                 VStack(alignment: .leading) {
                     HStack(spacing: 6) {
                         Text(p.nombre).foregroundStyle(ya ? .secondary : .primary)

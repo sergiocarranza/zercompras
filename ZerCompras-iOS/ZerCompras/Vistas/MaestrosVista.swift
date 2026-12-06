@@ -38,7 +38,7 @@ struct MaestrosVista: View {
                         ForEach(Parte.allCases) { Text($0.rawValue).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    Button { altas += 1 } label: { Image(systemName: "plus.circle").imageScale(.large) }
+                    Button { altas += 1 } label: { Image(systemName: "plus.circle").imageScale(.large).foregroundStyle(ColorIcono.agregar) }
                         .accessibilityLabel("Agregar")
                 }
                 .padding(.horizontal).padding(.bottom, 8)
@@ -61,7 +61,7 @@ struct MaestrosVista: View {
                 ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) } // sin título centrado
                 ToolbarItemGroup(placement: .topBarLeading) {
                     BotonSincronizar()
-                    Button { servidor = true } label: { Image(systemName: "gearshape") }
+                    Button { servidor = true } label: { Image(systemName: "gearshape").foregroundStyle(ColorIcono.info) }
                         .accessibilityLabel("Sincronización con la Mac")
                 }
             }
@@ -339,7 +339,7 @@ struct NombresLista: View {
                     HStack(spacing: 8) {
                         Button { texto = f.nombre; renombrando = f } label: {
                             HStack(spacing: 6) {
-                                if detalles { Image(systemName: icono).foregroundStyle(Color.accentColor) }
+                                if detalles { Image(systemName: icono).foregroundStyle(icono == "storefront" ? ColorIcono.tienda : ColorIcono.categoria) }
                                 VStack(alignment: .leading, spacing: 1) {
                                     HStack(spacing: 6) {
                                         Text(f.nombre).foregroundStyle(.primary)
@@ -356,7 +356,7 @@ struct NombresLista: View {
                         .buttonStyle(.borderless)
                         Text(f.detalle).font(.caption).foregroundStyle(.secondary).frame(width: 110)
                         if deTipos {
-                            Button { nuevoEnTipo = f.id } label: { Image(systemName: "plus.circle").imageScale(.large) }
+                            Button { nuevoEnTipo = f.id } label: { Image(systemName: "plus.circle").imageScale(.large).foregroundStyle(ColorIcono.agregar) }
                                 .buttonStyle(.borderless)
                                 .accessibilityLabel("Nuevo producto en \(f.nombre)")
                         }
@@ -585,7 +585,7 @@ struct MonedasLista: View {
                         Button {
                             hacer { try await conexion.repo.marcarPredeterminada(id: m.id) }
                         } label: {
-                            Image(systemName: m.predeterminada ? "star.fill" : "star")
+                            Image(systemName: m.predeterminada ? "star.fill" : "star").foregroundStyle(ColorIcono.estrella)
                                 .foregroundStyle(m.predeterminada ? Color.yellow : Color.secondary)
                         }
                         .buttonStyle(.borderless)

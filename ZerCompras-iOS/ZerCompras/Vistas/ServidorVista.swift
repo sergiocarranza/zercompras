@@ -36,7 +36,7 @@ struct ServidorVista: View {
                     Task { await sincronizar() }
                 } label: {
                     HStack {
-                        Label("Sincronizar ahora", systemImage: "arrow.triangle.2.circlepath")
+                        Label("Sincronizar ahora", systemImage: "arrow.triangle.2.circlepath").foregroundStyle(ColorIcono.sincronizar)
                         if conexion.sincronizando { Spacer(); ProgressView() }
                     }
                 }

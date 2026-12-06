@@ -3,6 +3,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'colores_iconos.dart';
+
 import '../datos/conexion.dart';
 import '../datos/modelos.dart';
 import '../datos/repositorio.dart';
@@ -141,7 +143,7 @@ class BotonMoverTienda extends StatelessWidget {
         boton: (context, abrirCerrar) => IconButton(
           tooltip: 'Pasar a otra tienda',
           visualDensity: VisualDensity.compact,
-          icon: const Icon(Icons.move_down),
+          icon: const Icon(Icons.move_down, color: ColoresIcono.mover),
           onPressed: abrirCerrar,
         ),
       );
@@ -183,7 +185,7 @@ class BotonOjo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
         tooltip: todoAbierto ? 'Replegar todo' : 'Desplegar todo',
-        icon: Icon(todoAbierto ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+        icon: Icon(todoAbierto ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: ColoresIcono.ver),
         onPressed: alTocar,
       );
 }
@@ -275,7 +277,7 @@ class EncabezadoPlegable extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.fromLTRB(12, alAgregar == null ? 12 : 4, alAgregar == null ? 16 : 0, alAgregar == null ? 12 : 4),
           child: Row(children: [
-            Icon(abierto ? Icons.expand_more : Icons.chevron_right, color: tema.colorScheme.primary),
+            Icon(abierto ? Icons.expand_more : Icons.chevron_right, color: ColoresIcono.ver),
             const SizedBox(width: 8),
             // El título y, a su lado, la cantidad ocupan todo el ancho libre; así el «＋» queda siempre pegado al
             // borde derecho, en la misma columna en todas las filas.
@@ -302,7 +304,7 @@ class EncabezadoPlegable extends StatelessWidget {
               IconButton(
                 tooltip: tooltipAgregar,
                 visualDensity: VisualDensity.compact,
-                icon: Icon(Icons.add_circle_outline, color: tema.colorScheme.primary),
+                icon: Icon(Icons.add_circle_outline, color: ColoresIcono.agregar),
                 onPressed: alAgregar,
               ),
           ]),
@@ -330,7 +332,7 @@ class TextoDescripcion extends StatelessWidget {
     final contenido = Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(vacia ? Icons.add : Icons.notes, size: 14, color: estilo?.color),
+        Icon(vacia ? Icons.add : Icons.notes, size: 14, color: vacia ? ColoresIcono.agregar : ColoresIcono.nota),
         const SizedBox(width: 4),
         Flexible(child: Text(vacia ? 'Agregar descripción' : texto, style: estilo)),
       ]),
@@ -395,7 +397,7 @@ class ControlCantidad extends StatelessWidget {
       children: [
         IconButton(
           visualDensity: VisualDensity.compact,
-          icon: const Icon(Icons.remove_circle_outline),
+          icon: const Icon(Icons.remove_circle_outline, color: ColoresIcono.borrar),
           tooltip: 'Menos',
           onPressed: valor - paso > 0 ? () => alCambiar(valor - paso) : null,
         ),
@@ -419,7 +421,7 @@ class ControlCantidad extends StatelessWidget {
         ),
         IconButton(
           visualDensity: VisualDensity.compact,
-          icon: const Icon(Icons.add_circle_outline),
+          icon: const Icon(Icons.add_circle_outline, color: ColoresIcono.agregar),
           tooltip: 'Más',
           onPressed: () => alCambiar(valor + paso),
         ),
@@ -533,7 +535,7 @@ class _MenuConLetrasState<T> extends State<MenuConLetras<T>> {
               for (var i = 0; i < widget.opciones.length; i++)
                 MenuItemButton(
                   focusNode: _focos[i],
-                  leadingIcon: Icon(i == sel ? Icons.check : null, size: 18),
+                  leadingIcon: Icon(i == sel ? Icons.check : null, size: 18, color: ColoresIcono.agregar),
                   onPressed: () => widget.alElegir(widget.opciones[i].valor),
                   child: Text(widget.opciones[i].etiqueta),
                 ),
@@ -589,12 +591,12 @@ class SelectorTienda extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.storefront_outlined, size: 14, color: esquema.onSecondaryContainer),
+              Icon(Icons.storefront_outlined, size: 14, color: ColoresIcono.tienda),
               const SizedBox(width: 4),
               Flexible(
                 child: Text(nombre, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.labelMedium),
               ),
-              const Icon(Icons.arrow_drop_down, size: 16),
+              const Icon(Icons.arrow_drop_down, size: 16, color: ColoresIcono.info),
             ],
           ),
         ),
@@ -639,7 +641,7 @@ class CampoDesplegable<T> extends StatelessWidget {
         child: InputDecorator(
           decoration: InputDecoration(
             labelText: etiqueta,
-            suffixIcon: const Icon(Icons.arrow_drop_down),
+            suffixIcon: const Icon(Icons.arrow_drop_down, color: ColoresIcono.info),
           ),
           child: texto.isEmpty && pista != null
               ? Text(pista!, style: TextStyle(color: Theme.of(context).hintColor))
@@ -664,7 +666,7 @@ class Vacio extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icono, size: 56, color: Theme.of(context).colorScheme.outline),
+              Icon(icono, size: 56, color: Theme.of(context).colorScheme.primary),
               const SizedBox(height: 12),
               Text(texto, textAlign: TextAlign.center),
               if (accion != null) ...[const SizedBox(height: 16), accion!],
@@ -751,6 +753,6 @@ class _BotonSincronizarState extends State<BotonSincronizar> {
         onPressed: _trabajando ? null : _pulsar,
         icon: _trabajando
             ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-            : Icon(Conexion.esMac ? Icons.wifi_tethering : Icons.sync),
+            : Icon(Conexion.esMac ? Icons.wifi_tethering : Icons.sync, color: ColoresIcono.sincronizar),
       );
 }

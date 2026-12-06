@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../datos/modelos.dart';
 import '../util/formato.dart';
 import 'comunes.dart';
+import 'colores_iconos.dart';
 import 'maestros.dart' show editarProducto;
 import 'renglon_plan.dart';
 
@@ -109,7 +110,7 @@ class _SelectorProductosState extends State<SelectorProductos> {
       appBar: AppBar(
         title: Text(widget.titulo),
         actions: [
-          IconButton(tooltip: 'Nuevo producto', icon: const Icon(Icons.add), onPressed: _nuevoProducto),
+          IconButton(tooltip: 'Nuevo producto', icon: const Icon(Icons.add, color: ColoresIcono.agregar), onPressed: _nuevoProducto),
           if (filtro.isEmpty && grupos.isNotEmpty)
             BotonOjo(
               todoAbierto: grupos.keys.every(_abiertas.contains),
@@ -122,7 +123,7 @@ class _SelectorProductosState extends State<SelectorProductos> {
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
             child: TextField(
               decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search),
+                prefixIcon: Icon(Icons.search, color: ColoresIcono.ver),
                 hintText: 'Buscar producto o categoría',
                 isDense: true,
                 border: OutlineInputBorder(),
@@ -188,7 +189,7 @@ class _SelectorProductosState extends State<SelectorProductos> {
           : FloatingActionButton.extended(
               onPressed: () => Navigator.pop(context, Set<int>.from(_elegidos)),
               tooltip: 'Listo',
-              icon: const Icon(Icons.check),
+              icon: const Icon(Icons.check, color: ColoresIcono.agregar),
               label: Text('${_elegidos.length}'),
             ),
     );

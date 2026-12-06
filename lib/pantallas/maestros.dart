@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../datos/modelos.dart';
 import 'comunes.dart';
+import 'colores_iconos.dart';
 import 'logo.dart';
 import 'servidor.dart';
 
@@ -86,7 +87,7 @@ Future<int?> editarProducto(BuildContext context,
                         alCambiar: (v) => setDlg(() => tipoId = v),
                       ),
                     ),
-                    IconButton(tooltip: 'Nueva categoría', icon: const Icon(Icons.add), onPressed: nuevoTipo),
+                    IconButton(tooltip: 'Nueva categoría', icon: const Icon(Icons.add, color: ColoresIcono.agregar), onPressed: nuevoTipo),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -109,7 +110,7 @@ Future<int?> editarProducto(BuildContext context,
                         alCambiar: (v) => setDlg(() => unidad = v),
                       ),
                     ),
-                    IconButton(tooltip: 'Nueva unidad', icon: const Icon(Icons.add), onPressed: nuevaUnidad),
+                    IconButton(tooltip: 'Nueva unidad', icon: const Icon(Icons.add, color: ColoresIcono.agregar), onPressed: nuevaUnidad),
                   ],
                 ),
                 if (error != null)
@@ -222,7 +223,7 @@ class _PantallaMaestrosState extends State<PantallaMaestros> with SingleTickerPr
               const BotonSincronizar(),
               IconButton(
                 tooltip: 'Sincronización con la Mac',
-                icon: const Icon(Icons.settings_outlined),
+                icon: const Icon(Icons.settings_outlined, color: ColoresIcono.info),
                 onPressed: () =>
                     Navigator.push(context, MaterialPageRoute(builder: (_) => const PantallaSincronizar())),
               ),
@@ -247,17 +248,17 @@ class _PantallaMaestrosState extends State<PantallaMaestros> with SingleTickerPr
                           isScrollable: true,
                           tabAlignment: TabAlignment.center,
                           tabs: const [
-                            Tab(icon: Icon(Icons.shopping_basket_outlined), text: 'Productos'),
-                            Tab(icon: Icon(Icons.category_outlined), text: 'Categorías'),
-                            Tab(icon: Icon(Icons.storefront_outlined), text: 'Tiendas'),
-                            Tab(icon: Icon(Icons.straighten), text: 'Unidades'),
-                            Tab(icon: Icon(Icons.payments_outlined), text: 'Monedas'),
+                            Tab(icon: Icon(Icons.shopping_basket_outlined, color: ColoresIcono.producto), text: 'Productos'),
+                            Tab(icon: Icon(Icons.category_outlined, color: ColoresIcono.categoria), text: 'Categorías'),
+                            Tab(icon: Icon(Icons.storefront_outlined, color: ColoresIcono.tienda), text: 'Tiendas'),
+                            Tab(icon: Icon(Icons.straighten, color: ColoresIcono.unidad), text: 'Unidades'),
+                            Tab(icon: Icon(Icons.payments_outlined, color: ColoresIcono.moneda), text: 'Monedas'),
                           ],
                         ),
                       ),
                       IconButton(
                         tooltip: 'Agregar',
-                        icon: const Icon(Icons.add_circle_outline),
+                        icon: const Icon(Icons.add_circle_outline, color: ColoresIcono.agregar),
                         onPressed: a.agregar,
                       ),
                     ],
@@ -397,7 +398,7 @@ class _ProductosState extends State<_Productos> {
                           onTap: () => _editar(p),
                           trailing: IconButton(
                             tooltip: 'Eliminar',
-                            icon: const Icon(Icons.delete_outline),
+                            icon: const Icon(Icons.delete_outline, color: ColoresIcono.borrar),
                             onPressed: () => _eliminar(p),
                           ),
                         ),
@@ -415,6 +416,7 @@ class _ListaNombres extends StatefulWidget {
   final String singular;
   final String nuevo; // «Nuevo tipo» / «Nueva tienda»
   final IconData icono;
+  Color get colorIcono => icono == Icons.storefront_outlined ? ColoresIcono.tienda : ColoresIcono.categoria;
   final String heroTag;
   final Future<List<(int, String, String, String)>> Function() cargar;
   final Future<void> Function(String) crear;
@@ -515,7 +517,7 @@ class _ListaNombresState extends State<_ListaNombres> {
                 return ListTile(
                   dense: true,
                   visualDensity: const VisualDensity(vertical: -4),
-                  leading: _detalles ? Icon(widget.icono, size: 20) : null,
+                  leading: _detalles ? Icon(widget.icono, size: 20, color: widget.colorIcono) : null,
                   // Nombre a la izquierda y la cantidad al medio (lejos de los botones de la derecha).
                   title: Row(children: [
                     Expanded(
@@ -538,7 +540,7 @@ class _ListaNombresState extends State<_ListaNombres> {
                       IconButton(
                         tooltip: 'Eliminar',
                         visualDensity: VisualDensity.compact,
-                        icon: const Icon(Icons.delete_outline),
+                        icon: const Icon(Icons.delete_outline, color: ColoresIcono.borrar),
                         onPressed: () => _eliminar(f),
                       ),
                       // El «＋» siempre al extremo derecho: todos en la misma columna.
@@ -546,7 +548,7 @@ class _ListaNombresState extends State<_ListaNombres> {
                         IconButton(
                           tooltip: '${widget.tooltipAgregarEn} ${f.$2}',
                           visualDensity: VisualDensity.compact,
-                          icon: Icon(Icons.add_circle_outline, color: Theme.of(context).colorScheme.primary),
+                          icon: Icon(Icons.add_circle_outline, color: ColoresIcono.agregar),
                           onPressed: () async {
                             if (await agregarEn(f.$1, f.$2)) await _cargar();
                           },
@@ -719,7 +721,7 @@ class _UnidadesState extends State<_Unidades> {
                   trailing: IconButton(
                     tooltip: 'Eliminar',
                     visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.delete_outline),
+                    icon: const Icon(Icons.delete_outline, color: ColoresIcono.borrar),
                     onPressed: () => _eliminar(u),
                   ),
                 );
@@ -894,13 +896,13 @@ class _MonedasState extends State<_Monedas> {
                       IconButton(
                         visualDensity: VisualDensity.compact,
                         tooltip: m.predeterminada ? 'Predeterminada' : 'Usar como predeterminada',
-                        icon: Icon(m.predeterminada ? Icons.star : Icons.star_border),
+                        icon: Icon(m.predeterminada ? Icons.star : Icons.star_border, color: ColoresIcono.estrella),
                         onPressed: m.predeterminada ? null : () => _predeterminada(m),
                       ),
                       IconButton(
                         visualDensity: VisualDensity.compact,
                         tooltip: 'Eliminar',
-                        icon: const Icon(Icons.delete_outline),
+                        icon: const Icon(Icons.delete_outline, color: ColoresIcono.borrar),
                         onPressed: () => _eliminar(m),
                       ),
                     ],

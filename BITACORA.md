@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.14.0 — 6 de diciembre de 2026
+- Planear: el ＋ para agregar producto pasa a la barra de arriba; ya no flota abajo tapando la lista cuando es larga (en iPhone/iPad nativo ya estaba arriba).
+- Todos los íconos son de color, según su función: ＋ verde, eliminar rojo, ojo azul, sincronizar celeste, tiendas naranja, categorías morado, unidades verde azulado, monedas ámbar, planes índigo, historial marrón, mover de tienda violeta, ajustes y flechas gris azulado, predeterminada dorado.
+
 ## 1.13.0 — 6 de diciembre de 2026
 - Bitácora de cambios dentro de la app de Mac: tocar el título «ZerCompras - v…» o el ícono del libro junto a él. No aparece en iPhone, iPad, Android ni web.
 - El proyecto queda en un solo repositorio de GitHub (sergiocarranza/zercompras, privado): la app SwiftUI pasó a `zercompras/ZerCompras-iOS`.

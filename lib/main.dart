@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'datos/conexion.dart';
 import 'datos/repositorio.dart';
+import 'pantallas/colores_iconos.dart';
 import 'pantallas/comprar.dart';
 import 'pantallas/historial.dart';
 import 'pantallas/logo.dart';
@@ -180,10 +181,10 @@ class _InicioState extends State<Inicio> {
         selectedIndex: _pestana,
         onDestinationSelected: _ir,
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.edit_note_outlined), selectedIcon: Icon(Icons.edit_note), label: 'Planear'),
-          NavigationDestination(icon: Icon(Icons.shopping_cart_outlined), selectedIcon: Icon(Icons.shopping_cart), label: 'Comprar'),
-          NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long), label: 'Historial'),
-          NavigationDestination(icon: Icon(Icons.inventory_2_outlined), selectedIcon: Icon(Icons.inventory_2), label: 'Maestros'),
+          NavigationDestination(icon: Icon(Icons.edit_note_outlined, color: ColoresIcono.nota), selectedIcon: Icon(Icons.edit_note, color: ColoresIcono.nota), label: 'Planear'),
+          NavigationDestination(icon: Icon(Icons.shopping_cart_outlined, color: ColoresIcono.producto), selectedIcon: Icon(Icons.shopping_cart, color: ColoresIcono.producto), label: 'Comprar'),
+          NavigationDestination(icon: Icon(Icons.receipt_long_outlined, color: ColoresIcono.recibo), selectedIcon: Icon(Icons.receipt_long, color: ColoresIcono.recibo), label: 'Historial'),
+          NavigationDestination(icon: Icon(Icons.inventory_2_outlined, color: ColoresIcono.producto), selectedIcon: Icon(Icons.inventory_2, color: ColoresIcono.producto), label: 'Maestros'),
         ],
       ),
     );

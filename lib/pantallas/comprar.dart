@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../datos/modelos.dart';
 import '../util/formato.dart';
 import 'comunes.dart';
+import 'colores_iconos.dart';
 import 'logo.dart';
 import 'historial.dart' show DetalleCompra;
 import 'selector_productos.dart';
@@ -98,7 +99,7 @@ class _PantallaComprarState extends State<PantallaComprar> {
         if (_planes.isEmpty)
           Card(
             child: ListTile(
-              leading: const Icon(Icons.info_outline),
+              leading: const Icon(Icons.info_outline, color: ColoresIcono.info),
               title: const Text('No hay planes activos'),
               subtitle: const Text('Podés crear uno en «Planear» o comprar sin plan.'),
               trailing: TextButton(onPressed: widget.irAPlanear, child: const Text('Planear')),
@@ -107,17 +108,17 @@ class _PantallaComprarState extends State<PantallaComprar> {
         for (final p in _planes)
           Card(
             child: ListTile(
-              leading: const Icon(Icons.checklist),
+              leading: const Icon(Icons.checklist, color: ColoresIcono.agregar),
               title: Text(p.nombre),
               subtitle: Text('${p.cantidadItems} producto(s) · creado ${fecha(p.creado)}'),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(Icons.chevron_right, color: ColoresIcono.info),
               onTap: () => _empezar(p.id),
             ),
           ),
         const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: () => _empezar(null),
-          icon: const Icon(Icons.add_shopping_cart),
+          icon: const Icon(Icons.add_shopping_cart, color: ColoresIcono.agregar),
           label: const Text('Comprar sin plan'),
         ),
       ],
@@ -277,7 +278,7 @@ class _PantallaComprarState extends State<PantallaComprar> {
     await showDialog<void>(
       context: context,
       builder: (d) => AlertDialog(
-        icon: const Icon(Icons.check_circle_outline, size: 40),
+        icon: const Icon(Icons.check_circle_outline, size: 40, color: ColoresIcono.agregar),
         title: Text(numeroCompra(cerrada.numero)),
         content: Text('Cerrada: ${fecha(cerrada.cerrada ?? DateTime.now())}\n'
             'Total gastado: ${montoConMoneda(cerrada.total, cerrada.monedaSimbolo)}'
@@ -457,7 +458,7 @@ class _PantallaComprarState extends State<PantallaComprar> {
         Material(
           color: Theme.of(context).colorScheme.surfaceContainerHighest,
           child: ListTile(
-            leading: const Icon(Icons.event),
+            leading: const Icon(Icons.event, color: ColoresIcono.fecha),
             title: Row(children: [
               Flexible(child: Text('${numeroCompra(c.numero)} · ${fecha(c.fecha)}')),
               const SizedBox(width: 6),
@@ -475,7 +476,7 @@ class _PantallaComprarState extends State<PantallaComprar> {
                   borderRadius: BorderRadius.circular(4),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Text(c.planNombre == null ? 'Sin plan' : 'Plan: ${c.planNombre}'),
-                    const Icon(Icons.arrow_drop_down, size: 20),
+                    const Icon(Icons.arrow_drop_down, size: 20, color: ColoresIcono.info),
                   ]),
                 ),
               ),
@@ -487,7 +488,7 @@ class _PantallaComprarState extends State<PantallaComprar> {
               alElegir: _moneda,
               boton: (context, abrirCerrar) => ActionChip(
                 tooltip: 'Moneda',
-                avatar: const Icon(Icons.payments_outlined, size: 18),
+                avatar: const Icon(Icons.payments_outlined, size: 18, color: ColoresIcono.moneda),
                 label: Text('${c.monedaSimbolo} ${c.monedaCodigo}'),
                 onPressed: abrirCerrar,
               ),
@@ -521,7 +522,7 @@ class _PantallaComprarState extends State<PantallaComprar> {
                 ),
                 FilledButton.icon(
                   onPressed: _cerrar,
-                  icon: const Icon(Icons.lock_outline),
+                  icon: const Icon(Icons.lock_outline, color: ColoresIcono.info),
                   label: const Text('Cerrar compra'),
                 ),
               ],
@@ -549,7 +550,7 @@ class _PantallaComprarState extends State<PantallaComprar> {
                   alTocar: () => setState(() => alternarTodos(_tiendasAbiertas, ids)),
                 );
               }(),
-            IconButton(tooltip: 'Agregar no planeado', icon: const Icon(Icons.add), onPressed: _agregarNoPlaneados),
+            IconButton(tooltip: 'Agregar no planeado', icon: const Icon(Icons.add, color: ColoresIcono.agregar), onPressed: _agregarNoPlaneados),
             PopupMenuButton<String>(
               onSelected: (v) => v == 'cancelar' ? _cancelar() : _cambiarFecha(),
               itemBuilder: (_) => const [

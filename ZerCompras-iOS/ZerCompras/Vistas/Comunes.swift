@@ -1,6 +1,26 @@
 // Piezas compartidas por varias pantallas (como lib/pantallas/comunes.dart de Flutter).
 import SwiftUI
 
+// Colores de los íconos, por función (todos los íconos van de color). Gemelo en Flutter: lib/pantallas/colores_iconos.dart.
+enum ColorIcono {
+    static let agregar = Color(red: 0.180, green: 0.490, blue: 0.196)   // ＋, confirmar, listo (verde)
+    static let borrar = Color(red: 0.827, green: 0.184, blue: 0.184)   // eliminar, quitar (rojo)
+    static let ver = Color(red: 0.082, green: 0.396, blue: 0.753)   // ojo, desplegar (azul)
+    static let sincronizar = Color(red: 0.008, green: 0.533, blue: 0.820)   // ↻, conexión (celeste)
+    static let tienda = Color(red: 0.937, green: 0.424, blue: 0.000)   // tiendas (naranja)
+    static let categoria = Color(red: 0.482, green: 0.122, blue: 0.635)   // categorías (morado)
+    static let unidad = Color(red: 0.000, green: 0.514, blue: 0.561)   // unidades (verde azulado)
+    static let moneda = Color(red: 0.976, green: 0.659, blue: 0.145)   // monedas (ámbar)
+    static let producto = Color(red: 0.263, green: 0.627, blue: 0.278)   // productos, carrito (verde claro)
+    static let nota = Color(red: 0.224, green: 0.286, blue: 0.671)   // planes, descripciones (índigo)
+    static let recibo = Color(red: 0.427, green: 0.298, blue: 0.255)   // historial (marrón)
+    static let mover = Color(red: 0.557, green: 0.141, blue: 0.667)   // cambiar de tienda (violeta)
+    static let fecha = Color(red: 0.761, green: 0.094, blue: 0.357)   // fechas (fucsia)
+    static let info = Color(red: 0.329, green: 0.431, blue: 0.478)   // ajustes, información, flechas (gris azulado)
+    static let estrella = Color(red: 1.000, green: 0.702, blue: 0.000)   // predeterminada (dorado)
+}
+
+
 /// Mensaje centrado para listas vacías.
 struct Vacio: View {
     let icono: String
@@ -10,11 +30,11 @@ struct Vacio: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Image(systemName: icono).font(.system(size: 48)).foregroundStyle(.secondary)
+            Image(systemName: icono).font(.system(size: 48)).foregroundStyle(Color.accentColor)
             Text(texto).multilineTextAlignment(.center).foregroundStyle(.secondary)
             // Para agregar algo siempre se usa el «＋» (sin texto); [boton] queda como descripción para VoiceOver.
             if let boton, let accion {
-                Button(action: accion) { Image(systemName: "plus.circle.fill").font(.system(size: 44)) }
+                Button(action: accion) { Image(systemName: "plus.circle.fill").font(.system(size: 44)).foregroundStyle(ColorIcono.agregar) }
                     .accessibilityLabel(boton)
             }
         }
@@ -36,9 +56,9 @@ struct SelectorTienda: View {
             ForEach(tiendas) { t in Button(t.nombre) { alCambiar(t.id) } }
         } label: {
             HStack(spacing: 4) {
-                Image(systemName: "storefront")
+                Image(systemName: "storefront").foregroundStyle(ColorIcono.tienda)
                 Text(nombre).lineLimit(1)
-                Image(systemName: "chevron.down").font(.caption2)
+                Image(systemName: "chevron.down").font(.caption2).foregroundStyle(ColorIcono.info)
             }
             .font(.caption)
             .padding(.horizontal, 8).padding(.vertical, 4)
@@ -61,7 +81,7 @@ struct ControlCantidad: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            Button { alCambiar(valor - paso) } label: { Image(systemName: "minus.circle") }
+            Button { alCambiar(valor - paso) } label: { Image(systemName: "minus.circle").foregroundStyle(ColorIcono.borrar) }
                 .disabled(valor - paso <= 0)
             Button {
                 texto = cantidad(valor)
@@ -69,7 +89,7 @@ struct ControlCantidad: View {
             } label: {
                 Text(cantidadConUnidad(valor, unidad)).font(.subheadline.weight(.semibold)).frame(minWidth: 44)
             }
-            Button { alCambiar(valor + paso) } label: { Image(systemName: "plus.circle") }
+            Button { alCambiar(valor + paso) } label: { Image(systemName: "plus.circle").foregroundStyle(ColorIcono.agregar) }
         }
         .buttonStyle(.borderless)
         .sheet(isPresented: $escribiendo) {
@@ -198,7 +218,7 @@ struct BotonMoverTienda: View {
                 }
             }
         } label: {
-            Image(systemName: "arrow.left.arrow.right.circle").imageScale(.large)
+            Image(systemName: "arrow.left.arrow.right.circle").imageScale(.large).foregroundStyle(ColorIcono.mover)
         }
         .buttonStyle(.borderless)
         .accessibilityLabel("Pasar a otra tienda")
@@ -295,7 +315,7 @@ struct BotonMas: View {
     let descripcion: String
     let accion: () -> Void
     var body: some View {
-        Button(action: accion) { Image(systemName: "plus") }.accessibilityLabel(descripcion)
+        Button(action: accion) { Image(systemName: "plus").foregroundStyle(ColorIcono.agregar) }.accessibilityLabel(descripcion)
     }
 }
 
@@ -305,7 +325,7 @@ struct BotonOjo: View {
     let todoAbierto: Bool
     let alTocar: () -> Void
     var body: some View {
-        Button(action: alTocar) { Image(systemName: todoAbierto ? "eye.slash" : "eye") }
+        Button(action: alTocar) { Image(systemName: todoAbierto ? "eye.slash" : "eye").foregroundStyle(ColorIcono.ver) }
             .accessibilityLabel(todoAbierto ? "Replegar todo" : "Desplegar todo")
     }
 }
@@ -384,14 +404,14 @@ struct EncabezadoPlegable: View {
                         .underline(enlace)
                     if let detalle { Text(detalle).font(.caption).foregroundStyle(.secondary).padding(.leading, 4) }
                     Spacer()
-                    if completo { Image(systemName: "checkmark.circle.fill") }
+                    if completo { Image(systemName: "checkmark.circle.fill").foregroundStyle(ColorIcono.agregar) }
                 }
                 .padding(.vertical, 4)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             if let alAgregar {
-                Button(action: alAgregar) { Image(systemName: "plus.circle").imageScale(.large) }
+                Button(action: alAgregar) { Image(systemName: "plus.circle").imageScale(.large).foregroundStyle(ColorIcono.agregar) }
                     .buttonStyle(.borderless)
                     .accessibilityLabel(descripcionAgregar)
             }
@@ -488,7 +508,7 @@ struct BotonSincronizar: View {
                 }
             }
         } label: {
-            if conexion.sincronizando { ProgressView() } else { Image(systemName: "arrow.triangle.2.circlepath") }
+            if conexion.sincronizando { ProgressView() } else { Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(ColorIcono.sincronizar) }
         }
         .disabled(conexion.sincronizando)
         .accessibilityLabel("Sincronizar con la Mac")

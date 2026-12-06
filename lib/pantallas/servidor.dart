@@ -7,6 +7,7 @@ import '../datos/conexion.dart';
 import '../datos/repositorio.dart';
 import '../util/formato.dart';
 import 'comunes.dart';
+import 'colores_iconos.dart';
 import 'logo.dart';
 
 class PantallaSincronizar extends StatefulWidget {
@@ -115,7 +116,7 @@ class _PantallaSincronizarState extends State<PantallaSincronizar> {
       Card(
         child: ListTile(
           leading: Icon(dir != null ? Icons.wifi_tethering : Icons.portable_wifi_off,
-              color: dir != null ? tema.colorScheme.primary : tema.colorScheme.error),
+              color: dir != null ? ColoresIcono.sincronizar : ColoresIcono.borrar),
           title: Text(dir != null ? 'Esta Mac recibe las sincronizaciones' : 'Esta Mac no puede recibir sincronizaciones'),
           subtitle: Text(dir != null
               ? 'Mientras ZerCompras esté abierta acá. En el iPhone o iPad, en Sincronizar, escribí:\n$dir\n'
@@ -137,7 +138,7 @@ class _PantallaSincronizarState extends State<PantallaSincronizar> {
             hintText: 'mi-mac.local  (o mi-mac.tu-red.ts.net con Tailscale)',
             helperText: 'La muestra la app de la Mac en Maestros → Sincronizar',
             border: OutlineInputBorder(),
-            prefixIcon: Icon(Icons.computer),
+            prefixIcon: Icon(Icons.computer, color: ColoresIcono.sincronizar),
           ),
           onSubmitted: (_) => _sincronizar(),
         ),
@@ -146,7 +147,7 @@ class _PantallaSincronizarState extends State<PantallaSincronizar> {
           onPressed: _trabajando ? null : _sincronizar,
           icon: _trabajando
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.sync),
+              : const Icon(Icons.sync, color: ColoresIcono.sincronizar),
           label: const Text('Sincronizar ahora'),
         ),
         if (_ultima != null) ...[

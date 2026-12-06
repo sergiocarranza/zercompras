@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../datos/modelos.dart';
 import '../util/formato.dart';
 import 'comunes.dart';
+import 'colores_iconos.dart';
 import 'logo.dart';
 import 'renglon_plan.dart';
 import 'selector_productos.dart';
@@ -236,9 +237,16 @@ class _DetallePlanState extends State<DetallePlan> {
                 alTocar: () => setState(() => alternarTodos(_tiendasAbiertas, ids)),
               );
             }(),
+          // ＋ arriba (no flotante abajo, que tapaba la lista larga)
+          if (_items.isNotEmpty)
+            IconButton(
+              tooltip: 'Agregar producto',
+              icon: const Icon(Icons.add_circle_outline, color: ColoresIcono.agregar),
+              onPressed: () => _agregar(),
+            ),
           IconButton(
             tooltip: 'Agregar desde la lista de productos',
-            icon: const Icon(Icons.playlist_add),
+            icon: const Icon(Icons.playlist_add, color: ColoresIcono.agregar),
             onPressed: _agregarDeLista,
           ),
           if (_items.isNotEmpty && _tiendas.isNotEmpty)
@@ -248,7 +256,7 @@ class _DetallePlanState extends State<DetallePlan> {
               alElegir: _tiendaParaTodos,
               boton: (context, abrirCerrar) => IconButton(
                 tooltip: 'Tienda para todos',
-                icon: const Icon(Icons.storefront),
+                icon: const Icon(Icons.storefront, color: ColoresIcono.tienda),
                 onPressed: abrirCerrar,
               ),
             ),
@@ -263,7 +271,7 @@ class _DetallePlanState extends State<DetallePlan> {
                   accion: BotonMas(tooltip: 'Agregar producto', alTocar: _agregar),
                 )
               : ListView(
-                  padding: const EdgeInsets.only(bottom: 96),
+                  padding: const EdgeInsets.only(bottom: 16),
                   children: [
                     for (final g in agruparPorTienda(_items)) ...[
                       EncabezadoPlegable(
@@ -282,9 +290,6 @@ class _DetallePlanState extends State<DetallePlan> {
                     ],
                   ],
                 ),
-      floatingActionButton: _items.isEmpty
-          ? null
-          : FlotanteMas(tooltip: 'Agregar producto', alTocar: _agregar),
     );
   }
 
@@ -295,7 +300,7 @@ class _DetallePlanState extends State<DetallePlan> {
                         children: [
                           IconButton(
                             tooltip: 'Quitar del plan',
-                            icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
+                            icon: Icon(Icons.delete_outline, color: ColoresIcono.borrar),
                             onPressed: () => _quitar(it),
                           ),
                           Expanded(

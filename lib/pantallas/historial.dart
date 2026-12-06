@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../datos/modelos.dart';
 import '../util/formato.dart';
 import 'comunes.dart';
+import 'colores_iconos.dart';
 import 'logo.dart';
 
 class PantallaHistorial extends StatefulWidget {
@@ -192,7 +193,8 @@ class _DetalleCompraState extends State<DetalleCompra> {
 
   Widget _fila(BuildContext context, Item it) => ListTile(
         dense: true,
-        leading: Icon(it.comprado ? Icons.check_box : Icons.check_box_outline_blank),
+        leading: Icon(it.comprado ? Icons.check_box : Icons.check_box_outline_blank,
+            color: it.comprado ? ColoresIcono.agregar : ColoresIcono.info),
         title: Row(children: [
           Flexible(child: Text(it.producto)),
           const SizedBox(width: 6),

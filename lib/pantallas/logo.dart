@@ -1,6 +1,8 @@
 // El ícono de la app (carrito de compras) para mostrar dentro de la app. Igual que Logo en la app iOS.
 import 'package:material_ui/material_ui.dart';
 
+import 'colores_iconos.dart';
+
 import '../datos/repositorio.dart' show versionZer;
 import 'bitacora.dart';
 
@@ -26,7 +28,7 @@ class TituloApp extends StatelessWidget {
         // Solo en la Mac: ícono de la bitácora de cambios.
         if (bitacoraVisible) ...[
           const SizedBox(width: 6),
-          Icon(Icons.history_edu, size: 18, color: Theme.of(context).colorScheme.primary),
+          Icon(Icons.history_edu, size: 18, color: ColoresIcono.recibo),
         ],
       ],
     );

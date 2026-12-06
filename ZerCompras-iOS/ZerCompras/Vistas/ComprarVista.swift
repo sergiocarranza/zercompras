@@ -199,7 +199,7 @@ struct ComprarVista: View {
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(ColorIcono.info)
                         }
                     }
                 }
@@ -207,7 +207,7 @@ struct ComprarVista: View {
             Section {
                 Button {
                     hacer { _ = try await repo.iniciarCompra(planId: nil, fecha: nil, monedaId: nil) }
-                } label: { Label("Comprar sin plan", systemImage: "cart.badge.plus") }
+                } label: { Label("Comprar sin plan", systemImage: "cart.badge.plus") }.tint(ColorIcono.agregar)
             }
         }
         .refreshable { await cargar() }
@@ -234,7 +234,7 @@ struct ComprarVista: View {
                     } label: {
                         HStack(spacing: 2) {
                             Text(c.planNombre.map { "Plan: \($0)" } ?? "Sin plan")
-                            Image(systemName: "chevron.down").font(.caption2)
+                            Image(systemName: "chevron.down").font(.caption2).foregroundStyle(ColorIcono.info)
                         }
                         .font(.caption)
                     }
@@ -251,7 +251,7 @@ struct ComprarVista: View {
                         }
                     }
                 } label: {
-                    Label("\(c.monedaSimbolo) \(c.monedaCodigo)", systemImage: "banknote")
+                    Label { Text("\(c.monedaSimbolo) \(c.monedaCodigo)") } icon: { Image(systemName: "banknote").foregroundStyle(ColorIcono.moneda) }
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 8).padding(.vertical, 5)
                         .background(Color.accentColor.opacity(0.15), in: Capsule())
@@ -300,7 +300,7 @@ struct ComprarVista: View {
                     Text("Total: \(montoConMoneda(total, c.monedaSimbolo))").font(.title3.weight(.semibold))
                 }
                 Spacer()
-                Button { pedirCierre(c) } label: { Label("Cerrar compra", systemImage: "lock") }
+                Button { pedirCierre(c) } label: { Label("Cerrar compra", systemImage: "lock") }.tint(ColorIcono.info)
                     .buttonStyle(.borderedProminent)
             }
             .padding(.horizontal).padding(.vertical, 10)
@@ -382,7 +382,7 @@ struct ComprarVista: View {
         Button { marcar(it, !it.comprado) } label: {
             Image(systemName: it.comprado ? "checkmark.square.fill" : "square")
                 .font(.title2)
-                .foregroundStyle(it.comprado ? Color.accentColor : Color.secondary)
+                .foregroundStyle(it.comprado ? ColorIcono.agregar : ColorIcono.info)
                 .frame(width: 36, height: 36)
         }
         .buttonStyle(.borderless)

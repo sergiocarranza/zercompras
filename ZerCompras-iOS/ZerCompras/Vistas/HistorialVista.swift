@@ -124,7 +124,7 @@ struct DetalleCompra: View {
 
     private func fila(_ it: Item, _ simbolo: String) -> some View {
         HStack {
-            Image(systemName: it.comprado ? "checkmark.square" : "square").foregroundStyle(.secondary)
+            Image(systemName: it.comprado ? "checkmark.square" : "square").foregroundStyle(it.comprado ? ColorIcono.agregar : ColorIcono.info)
             VStack(alignment: .leading) {
                 HStack(spacing: 6) { Text(it.producto); IconoOrigen(origen: it.origen) }
                 Text(((it.descripcion.isEmpty ? [String]() : [it.descripcion]) + [cantidadConUnidad(it.cantidad, it.unidad), it.tienda ?? "Sin tienda"]
