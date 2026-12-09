@@ -461,6 +461,8 @@ class MenuConLetras<T> extends StatefulWidget {
 class _MenuConLetrasState<T> extends State<MenuConLetras<T>> {
   final _menu = MenuController();
   final List<FocusNode> _focos = [];
+  // La lista se desplaza cuando tiene más opciones de las que entran en la ventana.
+  final _desplazamiento = ScrollController();
 
   void _ajustarFocos() {
     while (_focos.length < widget.opciones.length) {
@@ -476,7 +478,19 @@ class _MenuConLetrasState<T> extends State<MenuConLetras<T>> {
     for (final f in _focos) {
       f.dispose();
     }
+    _desplazamiento.dispose();
     super.dispose();
+  }
+
+  /// Enfoca la opción [i] y desplaza la lista para que se vea.
+  void _enfocar(int i) {
+    _focos[i].requestFocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = _focos[i].context;
+      if (c != null && c.mounted) {
+        Scrollable.ensureVisible(c, alignment: 0.5, duration: const Duration(milliseconds: 120));
+      }
+    });
   }
 
   /// Letra o número escrito (null si la tecla no es una letra).
@@ -492,7 +506,7 @@ class _MenuConLetrasState<T> extends State<MenuConLetras<T>> {
     for (var k = 1; k <= n; k++) {
       final i = (desde + k) % n;
       if (sinAcentos(widget.opciones[i].etiqueta).startsWith(letra)) {
-        _focos[i].requestFocus();
+        _enfocar(i);
         return true;
       }
     }
@@ -506,7 +520,7 @@ class _MenuConLetrasState<T> extends State<MenuConLetras<T>> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _focos.isEmpty) return;
       final sel = _indiceSeleccionado;
-      if (letra == null || !_irA(letra, sel < 0 ? -1 : sel)) _focos[sel < 0 ? 0 : sel].requestFocus();
+      if (letra == null || !_irA(letra, sel < 0 ? -1 : sel)) _enfocar(sel < 0 ? 0 : sel);
     });
   }
 
@@ -528,18 +542,29 @@ class _MenuConLetrasState<T> extends State<MenuConLetras<T>> {
             _irA(l, _focos.indexWhere((f) => f.hasFocus));
             return KeyEventResult.handled;
           },
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < widget.opciones.length; i++)
-                MenuItemButton(
-                  focusNode: _focos[i],
-                  leadingIcon: Icon(i == sel ? Icons.check : null, size: 18, color: ColoresIcono.agregar),
-                  onPressed: () => widget.alElegir(widget.opciones[i].valor),
-                  child: Text(widget.opciones[i].etiqueta),
+          // Alto máximo: 60 % de la ventana; si hay más opciones, la lista se desplaza (rueda, arrastre o barra).
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.6),
+            child: Scrollbar(
+              controller: _desplazamiento,
+              thumbVisibility: true,
+              child: SingleChildScrollView(
+                controller: _desplazamiento,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < widget.opciones.length; i++)
+                      MenuItemButton(
+                        focusNode: _focos[i],
+                        leadingIcon: Icon(i == sel ? Icons.check : null, size: 18, color: ColoresIcono.agregar),
+                        onPressed: () => widget.alElegir(widget.opciones[i].valor),
+                        child: Text(widget.opciones[i].etiqueta),
+                      ),
+                  ],
                 ),
-            ],
+              ),
+            ),
           ),
         ),
       ],

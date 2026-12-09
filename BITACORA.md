@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.17.1 — 9 de diciembre de 2026
+- Desplegables (Categoría al agregar al plan, Producto, Tienda, Moneda…): si hay más opciones de las que entran en la ventana, la lista se desplaza (rueda, arrastre o barra) y la elegida o la buscada por letra queda a la vista. Solo app Flutter; en iPhone/iPad nativo el menú de iOS ya se desplazaba.
+
 ## 1.17.0 — 6 de diciembre de 2026
 - «Acerca de»: tocar el nombre de la app (arriba a la izquierda) abre una ventana con el título, el autor (Sergio Carranza), la versión y el lenguaje (Dart/Flutter o Swift/SwiftUI). Tocar la ventana la cierra.
 - En la Mac, la bitácora de cambios se abre con el ícono del libro junto al nombre (antes también tocando el nombre).
