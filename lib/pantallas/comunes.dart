@@ -802,7 +802,12 @@ class _DesplazableConFlechasState extends State<DesplazableConFlechas> {
     final izq = m.extentBefore > 1, der = m.extentAfter > 1;
     if (izq != _izquierda || der != _derecha) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) setState(() => (_izquierda, _derecha) = (izq, der));
+        if (mounted) {
+          setState(() {
+            _izquierda = izq;
+            _derecha = der;
+          });
+        }
       });
     }
     return false;

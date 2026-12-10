@@ -1,7 +1,7 @@
 name: zercompras_servidor
 description: Servidor central de ZerCompras (API + versión web) para la máquina de Google Cloud.
 publish_to: none
-version: 1.17.2
+version: 1.17.3
 
 environment:
   sdk: ^3.6.0

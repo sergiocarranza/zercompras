@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.17.3 — 10 de diciembre de 2026
+- Corregido el error de compilación de Flutter en las flechitas de las pestañas (1.17.2).
+
 ## 1.17.2 — 10 de diciembre de 2026
 - Maestros en iPhone (app nativa): las pestañas (Productos, Categorías, Tiendas, Unidades, Monedas) ya no se aprietan en un control segmentado ilegible; van en una fila que se desplaza de costado, con su ícono de color, como en Flutter.
 - Flechitas a la izquierda y a la derecha cuando hay más pestañas hacia ese lado (también en la app Flutter).
