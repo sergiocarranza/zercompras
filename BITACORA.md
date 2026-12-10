@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.17.4 — 10 de diciembre de 2026
+- Flutter: las flechitas de las pestañas de Maestros ahora aparecen apenas se abre la pantalla (antes solo después de mover la fila).
+
 ## 1.17.3 — 10 de diciembre de 2026
 - Corregido el error de compilación de Flutter en las flechitas de las pestañas (1.17.2).
 

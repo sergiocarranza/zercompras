@@ -1,5 +1,6 @@
 // Diálogos y piezas reutilizadas por varias pantallas.
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -801,14 +802,22 @@ class _DesplazableConFlechasState extends State<DesplazableConFlechas> {
     if (m.axis != Axis.horizontal) return false;
     final izq = m.extentBefore > 1, der = m.extentAfter > 1;
     if (izq != _izquierda || der != _derecha) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          setState(() {
-            _izquierda = izq;
-            _derecha = der;
-          });
-        }
-      });
+      void aplicar() {
+        if (!mounted) return;
+        setState(() {
+          _izquierda = izq;
+          _derecha = der;
+        });
+      }
+
+      // En medio del armado de la pantalla no se puede redibujar: se deja para el final de ese mismo cuadro.
+      // Fuera de eso (el aviso de medidas llega después del cuadro, o al desplazar) se redibuja ya; antes quedaba
+      // esperando un cuadro que nunca llegaba y las flechas no aparecían.
+      if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => aplicar());
+      } else {
+        aplicar();
+      }
     }
     return false;
   }
