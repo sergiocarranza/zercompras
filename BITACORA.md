@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.17.5 — 10 de diciembre de 2026
+- iPhone/iPad nativo: las flechitas de las pestañas de Maestros ahora aparecen (se mide la posición de la primera y la última pestaña).
+
 ## 1.17.4 — 10 de diciembre de 2026
 - Flutter: las flechitas de las pestañas de Maestros ahora aparecen apenas se abre la pantalla (antes solo después de mover la fila).
 

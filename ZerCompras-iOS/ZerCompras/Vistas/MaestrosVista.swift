@@ -87,64 +87,62 @@ struct MaestrosVista: View {
 }
 
 /// Fila de pestañas de Maestros: se desplaza de costado y muestra una flechita a la izquierda o a la derecha cuando
-/// hay más pestañas hacia ese lado (gemelo de DesplazableConFlechas en comunes.dart).
+/// hay más pestañas hacia ese lado (gemelo de DesplazableConFlechas en comunes.dart). Se mide dónde quedan la
+/// primera y la última pestaña respecto del borde visible de la fila.
 struct PestanasMaestros: View {
     @Binding var parte: MaestrosVista.Parte
-    @State private var inicio: CGFloat = 0       // dónde empieza el contenido (negativo si se desplazó)
-    @State private var anchoContenido: CGFloat = 0
-    @State private var anchoVisible: CGFloat = 0
+    @State private var marcos: [MaestrosVista.Parte: CGRect] = [:]
 
-    private struct Medida: PreferenceKey {
-        static var defaultValue: CGRect = .zero
-        static func reduce(value: inout CGRect, nextValue: () -> CGRect) { value = nextValue() }
+    private struct Marcos: PreferenceKey {
+        static var defaultValue: [MaestrosVista.Parte: CGRect] = [:]
+        static func reduce(value: inout [MaestrosVista.Parte: CGRect], nextValue: () -> [MaestrosVista.Parte: CGRect]) {
+            value.merge(nextValue()) { _, nuevo in nuevo }
+        }
     }
 
     var body: some View {
-        ScrollViewReader { lector in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 2) {
-                    ForEach(MaestrosVista.Parte.allCases) { p in
-                        Button {
-                            parte = p
-                            withAnimation { lector.scrollTo(p, anchor: .center) }
-                        } label: {
-                            VStack(spacing: 2) {
-                                Image(systemName: p.icono).foregroundStyle(p.color)
-                                Text(p.rawValue)
-                                    .font(.caption.weight(parte == p ? .semibold : .regular))
-                                    .foregroundStyle(parte == p ? Color.accentColor : Color.primary)
+        GeometryReader { fila in
+            let visible = fila.frame(in: .global)
+            let todas = MaestrosVista.Parte.allCases
+            let hayIzquierda = (marcos[todas.first!]?.minX ?? visible.minX) < visible.minX - 1
+            let hayDerecha = (marcos[todas.last!]?.maxX ?? visible.maxX) > visible.maxX + 1
+            ScrollViewReader { lector in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 2) {
+                        ForEach(todas) { p in
+                            Button {
+                                parte = p
+                                withAnimation { lector.scrollTo(p, anchor: .center) }
+                            } label: {
+                                VStack(spacing: 2) {
+                                    Image(systemName: p.icono).foregroundStyle(p.color)
+                                    Text(p.rawValue)
+                                        .font(.caption.weight(parte == p ? .semibold : .regular))
+                                        .foregroundStyle(parte == p ? Color.accentColor : Color.primary)
+                                        .fixedSize()
+                                }
+                                .padding(.horizontal, 10).padding(.vertical, 4)
+                                .overlay(alignment: .bottom) {
+                                    if parte == p { Capsule().fill(Color.accentColor).frame(height: 2) }
+                                }
+                                .contentShape(Rectangle())
                             }
-                            .padding(.horizontal, 10).padding(.vertical, 4)
-                            .overlay(alignment: .bottom) {
-                                if parte == p { Capsule().fill(Color.accentColor).frame(height: 2) }
-                            }
-                            .contentShape(Rectangle())
+                            .buttonStyle(.plain)
+                            .id(p)
+                            .background(GeometryReader { g in
+                                Color.clear.preference(key: Marcos.self, value: [p: g.frame(in: .global)])
+                            })
                         }
-                        .buttonStyle(.plain)
-                        .id(p)
                     }
+                    .padding(.horizontal, 16)
                 }
-                .padding(.horizontal, 16)
-                .background(GeometryReader { g in
-                    Color.clear.preference(key: Medida.self, value: g.frame(in: .named("pestanasMaestros")))
-                })
+                .onPreferenceChange(Marcos.self) { m in marcos = m }
+                .onAppear { lector.scrollTo(parte, anchor: .center) }
             }
-            .coordinateSpace(name: "pestanasMaestros")
-            .background(GeometryReader { g in
-                Color.clear
-                    .onAppear { anchoVisible = g.size.width }
-                    .onChange(of: g.size.width) { _, w in anchoVisible = w }
-            })
-            .onPreferenceChange(Medida.self) { r in
-                inicio = r.minX
-                anchoContenido = r.width
-            }
-            .overlay(alignment: .leading) { if inicio < -1 { flecha("chevron.left", desde: .leading) } }
-            .overlay(alignment: .trailing) {
-                if inicio + anchoContenido > anchoVisible + 1 { flecha("chevron.right", desde: .trailing) }
-            }
-            .onAppear { lector.scrollTo(parte, anchor: .center) }
+            .overlay(alignment: .leading) { if hayIzquierda { flecha("chevron.left", desde: .leading) } }
+            .overlay(alignment: .trailing) { if hayDerecha { flecha("chevron.right", desde: .trailing) } }
         }
+        .frame(height: 46)
     }
 
     private func flecha(_ simbolo: String, desde: UnitPoint) -> some View {
