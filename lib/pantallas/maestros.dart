@@ -243,17 +243,20 @@ class _PantallaMaestrosState extends State<PantallaMaestros> with SingleTickerPr
                       else
                         const SizedBox(width: 48),
                       Expanded(
-                        child: TabBar(
-                          controller: _pestanas,
-                          isScrollable: true,
-                          tabAlignment: TabAlignment.center,
-                          tabs: const [
-                            Tab(icon: Icon(Icons.shopping_basket_outlined, color: ColoresIcono.producto), text: 'Productos'),
-                            Tab(icon: Icon(Icons.category_outlined, color: ColoresIcono.categoria), text: 'Categorías'),
-                            Tab(icon: Icon(Icons.storefront_outlined, color: ColoresIcono.tienda), text: 'Tiendas'),
-                            Tab(icon: Icon(Icons.straighten, color: ColoresIcono.unidad), text: 'Unidades'),
-                            Tab(icon: Icon(Icons.payments_outlined, color: ColoresIcono.moneda), text: 'Monedas'),
-                          ],
+                        // Pestañas con desplazamiento lateral; flechas a cada lado cuando hay más pestañas hacia ahí.
+                        child: DesplazableConFlechas(
+                          child: TabBar(
+                            controller: _pestanas,
+                            isScrollable: true,
+                            tabAlignment: TabAlignment.center,
+                            tabs: const [
+                              Tab(icon: Icon(Icons.shopping_basket_outlined, color: ColoresIcono.producto), text: 'Productos'),
+                              Tab(icon: Icon(Icons.category_outlined, color: ColoresIcono.categoria), text: 'Categorías'),
+                              Tab(icon: Icon(Icons.storefront_outlined, color: ColoresIcono.tienda), text: 'Tiendas'),
+                              Tab(icon: Icon(Icons.straighten, color: ColoresIcono.unidad), text: 'Unidades'),
+                              Tab(icon: Icon(Icons.payments_outlined, color: ColoresIcono.moneda), text: 'Monedas'),
+                            ],
+                          ),
                         ),
                       ),
                       IconButton(

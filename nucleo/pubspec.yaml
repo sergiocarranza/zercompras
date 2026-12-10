@@ -1,7 +1,7 @@
 name: zercompras_nucleo
 description: Núcleo de ZerCompras (Dart puro) — modelos, base SQLite, API y cliente del servidor central. Lo usan la app Flutter y el servidor.
 publish_to: none
-version: 1.17.1
+version: 1.17.2
 
 environment:
   sdk: ^3.6.0

@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.17.2 — 10 de diciembre de 2026
+- Maestros en iPhone (app nativa): las pestañas (Productos, Categorías, Tiendas, Unidades, Monedas) ya no se aprietan en un control segmentado ilegible; van en una fila que se desplaza de costado, con su ícono de color, como en Flutter.
+- Flechitas a la izquierda y a la derecha cuando hay más pestañas hacia ese lado (también en la app Flutter).
+
 ## 1.17.1 — 9 de diciembre de 2026
 - Desplegables (Categoría al agregar al plan, Producto, Tienda, Moneda…): si hay más opciones de las que entran en la ventana, la lista se desplaza (rueda, arrastre o barra) y la elegida o la buscada por letra queda a la vista. Solo app Flutter; en iPhone/iPad nativo el menú de iOS ya se desplazaba.
 

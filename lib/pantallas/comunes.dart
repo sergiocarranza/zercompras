@@ -781,3 +781,60 @@ class _BotonSincronizarState extends State<BotonSincronizar> {
             : Icon(Conexion.esMac ? Icons.wifi_tethering : Icons.sync, color: ColoresIcono.sincronizar),
       );
 }
+
+
+/// Envuelve algo que se desplaza de costado (por ejemplo, un TabBar con isScrollable) y muestra una flechita a la
+/// izquierda o a la derecha cuando hay más contenido hacia ese lado. Gemelo en Swift: PestanasMaestros (MaestrosVista).
+class DesplazableConFlechas extends StatefulWidget {
+  final Widget child;
+  const DesplazableConFlechas({super.key, required this.child});
+
+  @override
+  State<DesplazableConFlechas> createState() => _DesplazableConFlechasState();
+}
+
+class _DesplazableConFlechasState extends State<DesplazableConFlechas> {
+  bool _izquierda = false;
+  bool _derecha = false;
+
+  bool _medir(ScrollMetrics m) {
+    if (m.axis != Axis.horizontal) return false;
+    final izq = m.extentBefore > 1, der = m.extentAfter > 1;
+    if (izq != _izquierda || der != _derecha) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => (_izquierda, _derecha) = (izq, der));
+      });
+    }
+    return false;
+  }
+
+  Widget _flecha(IconData icono, Alignment desde) {
+    final fondo = Theme.of(context).colorScheme.surface;
+    return IgnorePointer(
+      child: Container(
+        width: 18,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(begin: desde, end: -desde, colors: [fondo, fondo.withValues(alpha: 0)]),
+        ),
+        child: Icon(icono, size: 18, color: ColoresIcono.ver),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => NotificationListener<ScrollMetricsNotification>(
+        onNotification: (n) => _medir(n.metrics),
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (n) => _medir(n.metrics),
+          child: Stack(
+            children: [
+              widget.child,
+              if (_izquierda)
+                Positioned(left: 0, top: 0, bottom: 0, child: _flecha(Icons.chevron_left, Alignment.centerLeft)),
+              if (_derecha)
+                Positioned(right: 0, top: 0, bottom: 0, child: _flecha(Icons.chevron_right, Alignment.centerRight)),
+            ],
+          ),
+        ),
+      );
+}

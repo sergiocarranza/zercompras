@@ -6,6 +6,24 @@ struct MaestrosVista: View {
     enum Parte: String, CaseIterable, Identifiable {
         case productos = "Productos", tipos = "Categorías", tiendas = "Tiendas", unidades = "Unidades", monedas = "Monedas"
         var id: String { rawValue }
+        var icono: String {
+            switch self {
+            case .productos: "basket"
+            case .tipos: "square.grid.2x2"
+            case .tiendas: "storefront"
+            case .unidades: "ruler"
+            case .monedas: "banknote"
+            }
+        }
+        var color: Color {
+            switch self {
+            case .productos: ColorIcono.producto
+            case .tipos: ColorIcono.categoria
+            case .tiendas: ColorIcono.tienda
+            case .unidades: ColorIcono.unidad
+            case .monedas: ColorIcono.moneda
+            }
+        }
     }
 
     @EnvironmentObject var conexion: Conexion
@@ -34,10 +52,8 @@ struct MaestrosVista: View {
                         BotonOjo(todoAbierto: detalles) { detalles.toggle() }
                             .imageScale(.large)
                     }
-                    Picker("Maestro", selection: $parte) {
-                        ForEach(Parte.allCases) { Text($0.rawValue).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
+                    // Pestañas con desplazamiento lateral (como el TabBar de Flutter), con flechas si hay más a los lados.
+                    PestanasMaestros(parte: $parte)
                     Button { altas += 1 } label: { Image(systemName: "plus.circle").imageScale(.large).foregroundStyle(ColorIcono.agregar) }
                         .accessibilityLabel("Agregar")
                 }
@@ -67,6 +83,79 @@ struct MaestrosVista: View {
             }
             .sheet(isPresented: $servidor) { NavigationStack { ServidorVista() } }
         }
+    }
+}
+
+/// Fila de pestañas de Maestros: se desplaza de costado y muestra una flechita a la izquierda o a la derecha cuando
+/// hay más pestañas hacia ese lado (gemelo de DesplazableConFlechas en comunes.dart).
+struct PestanasMaestros: View {
+    @Binding var parte: MaestrosVista.Parte
+    @State private var inicio: CGFloat = 0       // dónde empieza el contenido (negativo si se desplazó)
+    @State private var anchoContenido: CGFloat = 0
+    @State private var anchoVisible: CGFloat = 0
+
+    private struct Medida: PreferenceKey {
+        static var defaultValue: CGRect = .zero
+        static func reduce(value: inout CGRect, nextValue: () -> CGRect) { value = nextValue() }
+    }
+
+    var body: some View {
+        ScrollViewReader { lector in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 2) {
+                    ForEach(MaestrosVista.Parte.allCases) { p in
+                        Button {
+                            parte = p
+                            withAnimation { lector.scrollTo(p, anchor: .center) }
+                        } label: {
+                            VStack(spacing: 2) {
+                                Image(systemName: p.icono).foregroundStyle(p.color)
+                                Text(p.rawValue)
+                                    .font(.caption.weight(parte == p ? .semibold : .regular))
+                                    .foregroundStyle(parte == p ? Color.accentColor : Color.primary)
+                            }
+                            .padding(.horizontal, 10).padding(.vertical, 4)
+                            .overlay(alignment: .bottom) {
+                                if parte == p { Capsule().fill(Color.accentColor).frame(height: 2) }
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .id(p)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .background(GeometryReader { g in
+                    Color.clear.preference(key: Medida.self, value: g.frame(in: .named("pestanasMaestros")))
+                })
+            }
+            .coordinateSpace(name: "pestanasMaestros")
+            .background(GeometryReader { g in
+                Color.clear
+                    .onAppear { anchoVisible = g.size.width }
+                    .onChange(of: g.size.width) { _, w in anchoVisible = w }
+            })
+            .onPreferenceChange(Medida.self) { r in
+                inicio = r.minX
+                anchoContenido = r.width
+            }
+            .overlay(alignment: .leading) { if inicio < -1 { flecha("chevron.left", desde: .leading) } }
+            .overlay(alignment: .trailing) {
+                if inicio + anchoContenido > anchoVisible + 1 { flecha("chevron.right", desde: .trailing) }
+            }
+            .onAppear { lector.scrollTo(parte, anchor: .center) }
+        }
+    }
+
+    private func flecha(_ simbolo: String, desde: UnitPoint) -> some View {
+        Image(systemName: simbolo)
+            .font(.caption.weight(.bold))
+            .foregroundStyle(ColorIcono.ver)
+            .frame(width: 18)
+            .frame(maxHeight: .infinity)
+            .background(LinearGradient(colors: [Color(.systemBackground), Color(.systemBackground).opacity(0)],
+                                       startPoint: desde, endPoint: desde == .leading ? .trailing : .leading))
+            .allowsHitTesting(false)
     }
 }
 
