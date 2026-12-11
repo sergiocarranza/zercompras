@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.18.1 — 11 de diciembre de 2026
+- App de Mac (Flutter): el título de la barra también va en dos líneas, «ZerCompras» y debajo la versión, como en el iPhone. La ventana sigue titulada «ZerCompras - v…».
+
 ## 1.18.0 — 11 de diciembre de 2026
 - iPhone (y celulares): la barra de arriba muestra «ZerCompras» y, debajo, la versión en letra chica, para que no se corte en la barra angosta. En Mac e iPad sigue «ZerCompras - v…» en una línea.
 

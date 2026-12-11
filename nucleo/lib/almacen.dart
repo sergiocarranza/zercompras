@@ -4,7 +4,7 @@
 import 'modelos.dart';
 
 /// Versión de ZerCompras (app, servidor y API).
-const String versionZer = '1.18.0';
+const String versionZer = '1.18.1';
 
 /// Error con mensaje para mostrar al usuario.
 class ErrorZer implements Exception {

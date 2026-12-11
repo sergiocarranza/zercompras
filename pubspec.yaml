@@ -1,7 +1,7 @@
 name: zercompras
 description: ZerCompras — asistente para planear y registrar las compras del supermercado (SQLite local o servidor central en Google Cloud).
 publish_to: none
-version: 1.18.0+11800
+version: 1.18.1+11801
 
 environment:
   sdk: ^3.6.0
