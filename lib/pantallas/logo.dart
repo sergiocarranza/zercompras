@@ -26,11 +26,24 @@ class TituloApp extends StatelessWidget {
               child: Image.asset('assets/icono/icono.png', width: 22, height: 22),
             ),
             const SizedBox(width: 8),
-            Flexible(
-              child: Text('ZerCompras - v$versionZer',
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-            ),
+            // Pantalla angosta (iPhone, celular): en dos líneas, para que la versión no se corte.
+            if (MediaQuery.sizeOf(context).width < 600)
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('ZerCompras',
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                  Text('v$versionZer',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.outline)),
+                ],
+              )
+            else
+              Flexible(
+                child: Text('ZerCompras - v$versionZer',
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+              ),
           ],
         ),
       ),

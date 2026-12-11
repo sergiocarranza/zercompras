@@ -347,12 +347,23 @@ let tituloApp = "ZerCompras - v\(Version.numero)"
 /// Tocarlo abre «Acerca de» (título, autor, versión y lenguaje); tocar la ventana la cierra.
 struct TituloBarra: View {
     @State private var acercaDe = false
+    @Environment(\.horizontalSizeClass) private var clase
 
     var body: some View {
         Button { acercaDe.toggle() } label: {
             HStack(spacing: 6) {
-                Image("Logo").resizable().frame(width: 20, height: 20).clipShape(RoundedRectangle(cornerRadius: 4))
-                Text(tituloApp).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Image("Logo").resizable().frame(width: 22, height: 22).clipShape(RoundedRectangle(cornerRadius: 5))
+                if clase == .compact {
+                    // iPhone: en dos líneas, para que la versión no se corte en la barra angosta.
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("ZerCompras").font(.subheadline.weight(.semibold))
+                        Text("v\(Version.numero)").font(.caption2).foregroundStyle(.secondary)
+                    }
+                    .lineLimit(1)
+                    .fixedSize()
+                } else {
+                    Text(tituloApp).font(.subheadline.weight(.semibold)).lineLimit(1).fixedSize()
+                }
             }
         }
         .buttonStyle(.plain)
