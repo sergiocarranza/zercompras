@@ -16,6 +16,9 @@ fi
 # Nombre visible de la app
 /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName ZerShopping" ios/Runner/Info.plist 2>/dev/null || true
 sed -i '' 's/android:label="[^"]*"/android:label="ZerShopping"/' android/app/src/main/AndroidManifest.xml 2>/dev/null || true
+# Android: permite http a la Mac (puerto 3003) para sincronizar
+grep -q usesCleartextTraffic android/app/src/main/AndroidManifest.xml || \
+  perl -0pi -e 's#(android:label="[^"]*")#$1\n        android:usesCleartextTraffic="true"#' android/app/src/main/AndroidManifest.xml
 # Título de la ventana en la Mac: «ZerShopping - v<versión>»
 grep -q 'ZerShopping - v' macos/Runner/MainFlutterWindow.swift || \
   perl -0pi -e 's#(\n\s*super\.awakeFromNib\(\)\n)#$1\n    // Título de la ventana: «ZerShopping - v…» (la versión sale de pubspec.yaml)\n    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""\n    self.title = "ZerShopping - v\\(version)"\n#' macos/Runner/MainFlutterWindow.swift

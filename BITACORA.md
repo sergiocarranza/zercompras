@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.19.1 — 11 de diciembre de 2026
+- Android: se permite la conexión http con la Mac, sin la cual el teléfono no podía sincronizar.
+
 ## 1.19.0 — 11 de diciembre de 2026
 - La app pasa a llamarse **ZerShopping** (antes ZerCompras): nombre bajo el ícono, barra de arriba, ventana y menú de la Mac, «Acerca de», mensajes y documentación. Los datos, la carpeta del proyecto, el repositorio y los identificadores internos no cambian.
 - Sincroniza igual con equipos que todavía tienen la versión anterior.
