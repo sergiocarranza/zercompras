@@ -1,4 +1,4 @@
-// Arranque del servidor central de ZerCompras.
+// Arranque del servidor central de ZerShopping.
 //   zercompras-servidor [--puerto 3003] [--datos /var/lib/zercompras] [--web /opt/zercompras/web]
 // También lee las variables PUERTO, DATOS y WEB. La base queda en <datos>/zercompras.db.
 
@@ -27,7 +27,7 @@ Future<void> main(List<String> args) async {
 
   final servidor = ServidorZer(almacen, dirWeb: web);
   await servidor.iniciar(puerto: puerto);
-  print('ZerCompras $versionZer — http://127.0.0.1:${servidor.puerto}  base: $ruta  web: $web');
+  print('ZerShopping $versionZer — http://127.0.0.1:${servidor.puerto}  base: $ruta  web: $web');
 
   Future<void> salir(ProcessSignal s) async {
     print('Cerrando ($s)…');

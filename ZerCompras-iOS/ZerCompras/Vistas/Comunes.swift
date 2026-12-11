@@ -302,7 +302,7 @@ struct LogoZer: View {
                 .frame(width: lado, height: lado)
                 .clipShape(RoundedRectangle(cornerRadius: lado * 0.22, style: .continuous))
             if conNombre {
-                Text("ZerCompras").font(.title2.weight(.semibold)).padding(.top, 6)
+                Text("ZerShopping").font(.title2.weight(.semibold)).padding(.top, 6)
                 Text("v\(Version.numero)").font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -340,8 +340,8 @@ func alternarTodos<K: Hashable>(_ abiertos: inout Set<K>, _ todos: [K]) {
     }
 }
 
-/// Título de la barra superior de cada pestaña: «ZerCompras - v<versión>».
-let tituloApp = "ZerCompras - v\(Version.numero)"
+/// Título de la barra superior de cada pestaña: «ZerShopping - v<versión>».
+let tituloApp = "ZerShopping - v\(Version.numero)"
 
 /// El título, chico y pegado a la izquierda de la barra (en lugar del título centrado de iOS).
 /// Tocarlo abre «Acerca de» (título, autor, versión y lenguaje); tocar la ventana la cierra.
@@ -356,7 +356,7 @@ struct TituloBarra: View {
                 if clase == .compact {
                     // iPhone: en dos líneas, para que la versión no se corte en la barra angosta.
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("ZerCompras").font(.subheadline.weight(.semibold))
+                        Text("ZerShopping").font(.subheadline.weight(.semibold))
                         Text("v\(Version.numero)").font(.caption2).foregroundStyle(.secondary)
                     }
                     .lineLimit(1)
@@ -368,7 +368,7 @@ struct TituloBarra: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Acerca de ZerCompras")
+        .accessibilityHint("Acerca de ZerShopping")
         .popover(isPresented: $acercaDe) {
             AcercaDe()
                 .onTapGesture { acercaDe = false }
@@ -382,7 +382,7 @@ struct AcercaDe: View {
     var body: some View {
         VStack(spacing: 6) {
             Image("Logo").resizable().frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 14))
-            Text("ZerCompras").font(.title3.weight(.bold)).padding(.top, 4)
+            Text("ZerShopping").font(.title3.weight(.bold)).padding(.top, 4)
             Text("Asistente de compras del supermercado").font(.caption).foregroundStyle(.secondary)
             VStack(spacing: 4) {
                 fila("Autor", "Sergio Carranza")

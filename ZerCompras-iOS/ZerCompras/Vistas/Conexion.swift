@@ -1,5 +1,5 @@
 // Los datos de este iPhone/iPad y la sincronización con la Mac (igual que lib/datos/conexion.dart de Flutter).
-// Cada equipo trabaja con su propia base. La Mac (con ZerCompras abierta) es el punto de encuentro: este equipo le
+// Cada equipo trabaja con su propia base. La Mac (con ZerShopping abierta) es el punto de encuentro: este equipo le
 // manda lo que ella no tiene y se trae lo que le falta («Sincronizar»). Solo se suma; no se pisa ni se borra nada.
 import Foundation
 import SwiftUI
@@ -114,7 +114,7 @@ final class Conexion: ObservableObject {
         do {
             _ = try await mac.probar()
         } catch {
-            throw ErrorZer("No responde la Mac (\(u.host ?? "")). Revisá que ZerCompras esté abierta en la Mac y que "
+            throw ErrorZer("No responde la Mac (\(u.host ?? "")). Revisá que ZerShopping esté abierta en la Mac y que "
                 + "este equipo esté en la misma red Wi-Fi (o con Tailscale encendido).")
         }
         let r = try await mac.sincronizar(paquete: try await local.exportar())

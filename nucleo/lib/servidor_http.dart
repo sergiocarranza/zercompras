@@ -1,4 +1,4 @@
-// Servidor HTTP de ZerCompras: la API (POST /api/<método>, ver api.dart), GET /api/version y, si se le da
+// Servidor HTTP de ZerShopping: la API (POST /api/<método>, ver api.dart), GET /api/version y, si se le da
 // una carpeta, la versión web. Lo usan la app de la Mac (para que el iPhone y el iPad sincronicen con ella)
 // y el servidor aparte (servidor/bin). Por defecto escucha solo en 127.0.0.1: desde los otros equipos se entra
 // por Tailscale («tailscale serve») o, si se pide, por la red local.
@@ -143,7 +143,7 @@ class ServidorZer {
     if (raiz == null || !Directory(raiz).existsSync()) {
       res.statusCode = 404;
       res.headers.contentType = ContentType.text;
-      res.write('ZerCompras $versionZer: servidor central funcionando (sin versión web instalada).');
+      res.write('ZerShopping $versionZer: servidor central funcionando (sin versión web instalada).');
       return;
     }
     final base = p.canonicalize(raiz);

@@ -1,4 +1,4 @@
-// La API de ZerCompras en Swift: método + argumentos JSON → Almacen → resultado JSON.
+// La API de ZerShopping en Swift: método + argumentos JSON → Almacen → resultado JSON.
 // Gemelo de zercompras/nucleo/lib/api.dart (mismos nombres de método y de argumentos, mismo JSON de salida).
 // Lo usa el corredor del contrato (Contrato/) para comprobar que Swift y Dart hacen lo mismo.
 // Cada método va en su propio case con el nombre entre comillas (contrato/sincronizar.mjs los cuenta).

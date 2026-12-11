@@ -1,4 +1,4 @@
-// ZerCompras para iPhone/iPad (SwiftUI). Paralela a la app Flutter (~/ClaudeRoot/zercompras):
+// ZerShopping para iPhone/iPad (SwiftUI). Paralela a la app Flutter (~/ClaudeRoot/zercompras):
 // mismas pantallas y mismos datos (base de este equipo o servidor central de Google Cloud).
 import SwiftUI
 

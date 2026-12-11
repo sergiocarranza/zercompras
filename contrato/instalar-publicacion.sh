@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Instala (una sola vez) el agente de macOS que sube ZerCompras a GitHub (rama main y etiquetas) cuando se pide con
+# Instala (una sola vez) el agente de macOS que sube ZerShopping a GitHub (rama main y etiquetas) cuando se pide con
 # «//commit» (aviso .git/publicar en ~/ClaudeRoot/zercompras).
 #
 # Uso (en la Terminal del Mac):   zsh ~/ClaudeRoot/zercompras/contrato/instalar-publicacion.sh
@@ -15,7 +15,7 @@ export PATH=/opt/homebrew/bin:/usr/local/bin:$PATH
 
 launchctl bootout "$DOMINIO/$ETIQUETA" 2>/dev/null || true
 if [[ "${1:-}" == "--quitar" ]]; then
-  rm -f "$PLIST"; echo "Publicación de ZerCompras quitada."; exit 0
+  rm -f "$PLIST"; echo "Publicación de ZerShopping quitada."; exit 0
 fi
 command -v gh >/dev/null || { echo "Falta GitHub CLI: brew install gh && gh auth login"; exit 1; }
 gh auth status >/dev/null 2>&1 || { echo "Primero iniciá sesión: gh auth login"; exit 1; }
@@ -42,5 +42,5 @@ cat > "$PLIST" <<PLIST
 </dict></plist>
 PLIST
 launchctl bootstrap "$DOMINIO" "$PLIST"
-echo "Listo: los cambios de ZerCompras quedan en la Mac; con «//commit» se suben a GitHub."
+echo "Listo: los cambios de ZerShopping quedan en la Mac; con «//commit» se suben a GitHub."
 echo "Registro: ~/Library/Logs/ZerCompras-publicar.log"

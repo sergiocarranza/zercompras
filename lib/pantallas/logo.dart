@@ -6,7 +6,7 @@ import 'colores_iconos.dart';
 import '../datos/repositorio.dart' show versionZer;
 import 'bitacora.dart';
 
-/// Título de la barra superior de cada pestaña: el carrito y «ZerCompras - v<versión>». Tocarlo abre «Acerca de»
+/// Título de la barra superior de cada pestaña: el carrito y «ZerShopping - v<versión>». Tocarlo abre «Acerca de»
 /// (título, autor, versión y lenguaje). En la Mac, el ícono del libro a su lado abre la bitácora de cambios.
 class TituloApp extends StatelessWidget {
   const TituloApp({super.key});
@@ -26,12 +26,12 @@ class TituloApp extends StatelessWidget {
               child: Image.asset('assets/icono/icono.png', width: 22, height: 22),
             ),
             const SizedBox(width: 8),
-            // En dos líneas (Mac, iPhone, celulares): «ZerCompras» y, debajo, la versión en letra chica.
+            // En dos líneas (Mac, iPhone, celulares): «ZerShopping» y, debajo, la versión en letra chica.
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('ZerCompras', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                Text('ZerShopping', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
                 Text('v$versionZer',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.outline)),
               ],
@@ -43,7 +43,7 @@ class TituloApp extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Flexible(child: Tooltip(message: 'Acerca de ZerCompras', child: nombre)),
+        Flexible(child: Tooltip(message: 'Acerca de ZerShopping', child: nombre)),
         // Solo en la Mac: la bitácora de cambios.
         if (bitacoraVisible)
           IconButton(
@@ -83,7 +83,7 @@ Future<void> mostrarAcercaDe(BuildContext context) => showDialog<void>(
                 children: [
                   const LogoZer(lado: 64, conNombre: false),
                   const SizedBox(height: 10),
-                  Text('ZerCompras', style: tema.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+                  Text('ZerShopping', style: tema.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
                   Text('Asistente de compras del supermercado', style: tema.textTheme.bodySmall),
                   const SizedBox(height: 14),
                   fila('Autor', 'Sergio Carranza'),
@@ -114,7 +114,7 @@ class LogoZer extends StatelessWidget {
           ),
           if (conNombre) ...[
             const SizedBox(height: 10),
-            Text('ZerCompras', style: Theme.of(context).textTheme.titleLarge),
+            Text('ZerShopping', style: Theme.of(context).textTheme.titleLarge),
             Text('v$versionZer', style: Theme.of(context).textTheme.bodySmall),
           ],
         ],

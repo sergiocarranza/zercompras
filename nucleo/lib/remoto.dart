@@ -53,7 +53,7 @@ class RepositorioRemoto implements Almacen {
     }
   }
 
-  /// Comprueba que la dirección responde y es un servidor de ZerCompras. Devuelve su versión.
+  /// Comprueba que la dirección responde y es un servidor de ZerShopping. Devuelve su versión.
   Future<String> probar() async {
     final http.Response r;
     try {
@@ -61,13 +61,13 @@ class RepositorioRemoto implements Almacen {
     } catch (_) {
       throw ErrorZer('No responde ${base.host}. ¿Está encendido Tailscale en este equipo?');
     }
-    if (r.statusCode != 200) throw ErrorZer('${base.host} respondió ${r.statusCode}: no parece un servidor de ZerCompras.');
+    if (r.statusCode != 200) throw ErrorZer('${base.host} respondió ${r.statusCode}: no parece un servidor de ZerShopping.');
     try {
       final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
-      if (j['app'] != 'ZerCompras') throw const FormatException();
+      if (!const ['ZerCompras', 'ZerShopping'].contains(j['app'])) throw const FormatException();
       return j['version'] as String;
     } catch (_) {
-      throw ErrorZer('${base.host} no es un servidor de ZerCompras.');
+      throw ErrorZer('${base.host} no es un servidor de ZerShopping.');
     }
   }
 

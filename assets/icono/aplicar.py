@@ -58,15 +58,15 @@ for f in [web / "favicon.png", *sorted((web / "icons").glob("*.png"))]:
 manifiesto = web / "manifest.json"
 if manifiesto.exists():
     m = json.loads(manifiesto.read_text())
-    m.update(name="ZerCompras", short_name="ZerCompras", background_color=VERDE, theme_color=VERDE,
+    m.update(name="ZerShopping", short_name="ZerShopping", background_color=VERDE, theme_color=VERDE,
              description="Planear y registrar las compras del supermercado.")
     manifiesto.write_text(json.dumps(m, indent=4, ensure_ascii=False) + "\n")
     cambios.append(str(manifiesto.relative_to(ZC.parent)))
 indice = web / "index.html"
 if indice.exists():
     s = indice.read_text()
-    t = re.sub(r"<title>.*?</title>", "<title>ZerCompras</title>", s)
-    t = re.sub(r'(name="apple-mobile-web-app-title" content=")[^"]*"', r'\1ZerCompras"', t)
+    t = re.sub(r"<title>.*?</title>", "<title>ZerShopping</title>", s)
+    t = re.sub(r'(name="apple-mobile-web-app-title" content=")[^"]*"', r'\1ZerShopping"', t)
     t = re.sub(r'(name="description" content=")[^"]*"', r'\1Planear y registrar las compras del supermercado."', t)
     if t != s:
         indice.write_text(t)

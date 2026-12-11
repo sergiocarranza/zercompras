@@ -48,7 +48,7 @@ struct ServidorVista: View {
                 Text("Dirección de la Mac")
             } footer: {
                 Text("La muestra la app de la Mac en Maestros → Sincronizar: «mi-mac.local» en la misma red Wi-Fi, o el "
-                    + "nombre de la Mac en Tailscale fuera de casa. ZerCompras tiene que estar abierta en la Mac.")
+                    + "nombre de la Mac en Tailscale fuera de casa. ZerShopping tiene que estar abierta en la Mac.")
             }
             if let resultado {
                 Section { Text(resultado).foregroundStyle(resultadoOk ? Color.accentColor : .red) }

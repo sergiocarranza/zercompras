@@ -1,4 +1,4 @@
-// Base SQLite de ZerCompras: esquema, datos iniciales, migraciones, consultas y sincronización.
+// Base SQLite de ZerShopping: esquema, datos iniciales, migraciones, consultas y sincronización.
 // La usan la app (con sqflite) y el servidor (con sqflite_common_ffi). Gemelo en Swift:
 // ZerCompras-iOS/ZerCompras/Nucleo/BaseLocal.swift (mismo esquema, reglas y mensajes; ver contrato/).
 

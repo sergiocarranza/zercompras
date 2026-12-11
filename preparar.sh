@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Prepara ZerCompras la primera vez (o después de borrar ios/, android/ o macos/):
+# Prepara ZerShopping la primera vez (o después de borrar ios/, android/ o macos/):
 # crea las carpetas de cada plataforma (iPhone, Android, Mac y web), baja los paquetes y corre el análisis
 # y las pruebas (app, núcleo y servidor).
 # Uso (en la Terminal del Mac):  zsh ~/ClaudeRoot/zercompras/preparar.sh
@@ -14,11 +14,11 @@ if [[ -f test/widget_test.dart ]] && grep -q MyApp test/widget_test.dart; then
   mv test/widget_test.dart test/widget_test.dart.ejemplo
 fi
 # Nombre visible de la app
-/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName ZerCompras" ios/Runner/Info.plist 2>/dev/null || true
-sed -i '' 's/android:label="zercompras"/android:label="ZerCompras"/' android/app/src/main/AndroidManifest.xml 2>/dev/null || true
-# Título de la ventana en la Mac: «ZerCompras - v<versión>»
-grep -q 'ZerCompras - v' macos/Runner/MainFlutterWindow.swift || \
-  perl -0pi -e 's#(\n\s*super\.awakeFromNib\(\)\n)#$1\n    // Título de la ventana: «ZerCompras - v…» (la versión sale de pubspec.yaml)\n    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""\n    self.title = "ZerCompras - v\\(version)"\n#' macos/Runner/MainFlutterWindow.swift
+/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName ZerShopping" ios/Runner/Info.plist 2>/dev/null || true
+sed -i '' 's/android:label="[^"]*"/android:label="ZerShopping"/' android/app/src/main/AndroidManifest.xml 2>/dev/null || true
+# Título de la ventana en la Mac: «ZerShopping - v<versión>»
+grep -q 'ZerShopping - v' macos/Runner/MainFlutterWindow.swift || \
+  perl -0pi -e 's#(\n\s*super\.awakeFromNib\(\)\n)#$1\n    // Título de la ventana: «ZerShopping - v…» (la versión sale de pubspec.yaml)\n    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""\n    self.title = "ZerShopping - v\\(version)"\n#' macos/Runner/MainFlutterWindow.swift
 # Red: sincronizar con la Mac (sandbox de la Mac) y permiso de internet en Android (versión final)
 for f in macos/Runner/DebugProfile.entitlements macos/Runner/Release.entitlements; do
   /usr/libexec/PlistBuddy -c "Add :com.apple.security.network.client bool true" "$f" 2>/dev/null || true
@@ -26,7 +26,7 @@ for f in macos/Runner/DebugProfile.entitlements macos/Runner/Release.entitlement
   /usr/libexec/PlistBuddy -c "Add :com.apple.security.network.server bool true" "$f" 2>/dev/null || true
 done
 # iPhone/iPad: permiso para buscar la Mac en la red local
-/usr/libexec/PlistBuddy -c "Add :NSLocalNetworkUsageDescription string 'Para sincronizar con ZerCompras en tu Mac.'" ios/Runner/Info.plist 2>/dev/null || true
+/usr/libexec/PlistBuddy -c "Add :NSLocalNetworkUsageDescription string 'Para sincronizar con ZerShopping en tu Mac.'" ios/Runner/Info.plist 2>/dev/null || true
 grep -q 'android.permission.INTERNET' android/app/src/main/AndroidManifest.xml || \
   perl -0pi -e 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
 flutter pub get

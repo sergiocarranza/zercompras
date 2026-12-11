@@ -119,7 +119,7 @@ class _PantallaSincronizarState extends State<PantallaSincronizar> {
               color: dir != null ? ColoresIcono.sincronizar : ColoresIcono.borrar),
           title: Text(dir != null ? 'Esta Mac recibe las sincronizaciones' : 'Esta Mac no puede recibir sincronizaciones'),
           subtitle: Text(dir != null
-              ? 'Mientras ZerCompras esté abierta acá. En el iPhone o iPad, en Sincronizar, escribí:\n$dir\n'
+              ? 'Mientras ZerShopping esté abierta acá. En el iPhone o iPad, en Sincronizar, escribí:\n$dir\n'
                   '(en la misma red Wi-Fi) o, fuera de casa, el nombre de esta Mac en Tailscale.'
               : Conexion.errorPuntoDeEncuentro ?? ''),
           isThreeLine: true,
@@ -133,7 +133,7 @@ class _PantallaSincronizarState extends State<PantallaSincronizar> {
             onPressed: () => avisar(
                 context,
                 Conexion.enviarALosEquipos()
-                    ? 'Listo: los iPhone/iPad con ZerCompras abierta sincronizan en unos segundos.'
+                    ? 'Listo: los iPhone/iPad con ZerShopping abierta sincronizan en unos segundos.'
                     : 'Esta Mac no está recibiendo sincronizaciones.'),
             icon: const Icon(Icons.send_to_mobile),
             label: const Text('Enviar a los equipos'),
@@ -141,7 +141,7 @@ class _PantallaSincronizarState extends State<PantallaSincronizar> {
         ),
         const SizedBox(height: 6),
         Text(
-            'Los iPhone/iPad también sincronizan solos: al abrir ZerCompras y cada 30 segundos mientras está '
+            'Los iPhone/iPad también sincronizan solos: al abrir ZerShopping y cada 30 segundos mientras está '
             'abierta (si tienen escrita la dirección de esta Mac).',
             style: tema.textTheme.bodySmall),
       ],

@@ -1,6 +1,6 @@
-# ZerCompras: instrucciones para Claude
+# ZerShopping: instrucciones para Claude
 
-ZerCompras existe en **dos lenguajes** y tiene que hacer lo mismo en todos lados. En cada cambio de funciones o
+ZerShopping existe en **dos lenguajes** y tiene que hacer lo mismo en todos lados. En cada cambio de funciones o
 de datos, hacerlo en **todas** las partes (o anotar en el LEEME qué queda pendiente y por qué):
 
 1. **Núcleo Dart** (`nucleo/lib/`): modelos, base SQLite (`repositorio_sqlite.dart`), interfaz `Almacen`

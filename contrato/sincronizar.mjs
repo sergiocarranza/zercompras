@@ -1,4 +1,4 @@
-// Mantiene sincronizadas las versiones de ZerCompras (Flutter, núcleo Dart, servidor y app iOS)
+// Mantiene sincronizadas las versiones de ZerShopping (Flutter, núcleo Dart, servidor y app iOS)
 // y revisa que la API tenga los mismos métodos en las cuatro implementaciones.
 //   node contrato/sincronizar.mjs              copia contrato/version.json a todos lados
 //   node contrato/sincronizar.mjs --verificar  no cambia nada: sale con error si algo no coincide
@@ -78,4 +78,4 @@ if (sinCaso.length) { console.error(`Métodos sin caso en contrato/casos.json: $
 
 if (cambiados.size) console.log(`Versión ${v} copiada a: ${[...cambiados].join(', ')}`);
 if (errores) { console.error(`\n${errores} diferencia(s) entre Dart y Swift. Ver zercompras/CLAUDE.md`); process.exit(1); }
-console.log(`ZerCompras ${v}: versiones y API sincronizadas (${base.size} métodos).`);
+console.log(`ZerShopping ${v}: versiones y API sincronizadas (${base.size} métodos).`);

@@ -1,4 +1,4 @@
-// Modelos de ZerCompras. Cada clase se arma desde una fila de SQLite (Map) y se convierte de vuelta
+// Modelos de ZerShopping. Cada clase se arma desde una fila de SQLite (Map) y se convierte de vuelta
 // con aFila(): así viajan también en JSON entre la app y el servidor central.
 
 /// Algo que se puede mandar como fila (Map) en JSON.

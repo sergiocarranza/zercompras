@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Publica ZerCompras: sube a GitHub (remoto origin, sergiocarranza/zercompras) la rama main y las etiquetas vX.Y.Z.
+# Publica ZerShopping: sube a GitHub (remoto origin, sergiocarranza/zercompras) la rama main y las etiquetas vX.Y.Z.
 # Los cambios se guardan en git en la Mac y se prueban ahí; recién se publican cuando Sergio escribe «//commit»:
 # Claude crea el aviso .git/publicar y el agente de macOS local.zercompras.publicar (ver instalar-publicacion.sh)
 # corre este script, sube todo y borra el aviso.

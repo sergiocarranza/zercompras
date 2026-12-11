@@ -1,4 +1,4 @@
-# ZerCompras para iPhone/iPad (SwiftUI)
+# ZerShopping para iPhone/iPad (SwiftUI)
 
 App nativa paralela a la app Flutter `~/ClaudeRoot/zercompras`: mismas pantallas, mismas reglas y los mismos
 datos. La versión es la misma en las dos (`zercompras/contrato/version.json`, se ve en Maestros → ☁︎).
@@ -21,7 +21,7 @@ datos. La versión es la misma en las dos (`zercompras/contrato/version.json`, s
 | **Comprar** | Se elige un plan activo o «Comprar sin plan» (ya empezada la compra, «Plan: …» en el encabezado permite pasar a otro plan activo); queda la fecha de hoy (se cambia con el calendario del encabezado) y la moneda predeterminada (menú de moneda). Los productos van agrupados por tienda, plegadas (un toque las abre). Lo que se agrega o cambia en el plan mientras se compra entra en la compra abierta. Cada producto tiene una casilla a la izquierda y otra a la derecha que se marcan juntas, un botón ⇄ para pasarlo a otra tienda y los campos **Cantidad** y **Precio** con su rótulo (se graban al salir del campo o con «Listo»). Productos no planeados con 🛒＋; deslizar para quitar. Abajo: comprados y total. |
 | **Cerrar compra** | Si quedan productos sin marcar pregunta si van a un **Plan de Compra Nuevo** («Pendientes de Compra # xxxx»). Graba y muestra **Compra # xxxx · Cerrada: dd/mm/aaaa · Total gastado**. |
 | **Historial** | Compras cerradas con su total (y el total general por moneda) y el detalle de cada una. |
-| **Barras** | Arriba, en cada pestaña: «ZerCompras - v<versión>». Abajo, la barra de pestañas siempre visible (también en el iPad, donde iPadOS 18 la pondría arriba); solo la tapan las ventanas que se abren desde abajo (agregar, editar). |
+| **Barras** | Arriba, en cada pestaña: «ZerShopping - v<versión>». Abajo, la barra de pestañas siempre visible (también en el iPad, donde iPadOS 18 la pondría arriba); solo la tapan las ventanas que se abren desde abajo (agregar, editar). |
 | **Agregar** | Siempre con el ícono **＋** (sin botones de texto). Cada categoría o tienda plegable tiene su propio ＋, que agrega en ese grupo. |
 | **Maestros compactos** | Filas de poca altura. En Productos, cada categoría es un enlace azul subrayado (abre/cierra) con la cantidad a su lado y el ＋ a la derecha. En Categorías, Tiendas y Unidades la cantidad (productos, productos en planes, productos que la usan) va al medio de la fila; cada categoría tiene su ＋ para un producto nuevo en ella. |
 | **Grupos plegables** | En Maestros › Productos las categorías empiezan plegadas: un toque abre una (y cierra la abierta), otro la cierra. Junto al selector de Maestros: el ojo a la izquierda y «＋» a la derecha (agrega en la lista que se ve); el ojo (abierto: despliega todo; cerrado: repliega todo). En Categorías, Tiendas, Unidades y Monedas el ojo muestra u oculta el detalle de cada fila. El mismo ojo está en el plan, en la compra y en la lista de productos. |
@@ -33,7 +33,7 @@ datos. La versión es la misma en las dos (`zercompras/contrato/version.json`, s
 
 - Cada equipo tiene su propia base SQLite (`Application Support/zercompras.db`), con el mismo esquema que la de Flutter.
 - **Sincronizar:** el botón ↻ de arriba (o Maestros → ⚙︎) manda a la Mac lo que ella no tiene y se trae lo que falta. Además sincroniza **sola** al abrirse y cada 30 s mientras está abierta, y en segundos cuando la Mac toca «Enviar a los equipos» (consulta `GET /api/aviso` cada 5 s; `Conexion.iniciarAutomatico`).
-  Solo se suma: no se pisa ni se borra nada (solo se completan tienda y descripción vacías de los productos del plan). La Mac tiene que tener ZerCompras abierta; la dirección (por ejemplo
+  Solo se suma: no se pisa ni se borra nada (solo se completan tienda y descripción vacías de los productos del plan). La Mac tiene que tener ZerShopping abierta; la dirección (por ejemplo
   `mi-mac.local`, o el nombre en Tailscale fuera de casa) se escribe una vez en Maestros → ⚙︎.
 - Cada dato muestra dónde se ingresó: computadora azul (Mac), celular verde (iPhone), tablet naranja (iPad).
 

@@ -1,6 +1,6 @@
 {
-    "name": "ZerCompras",
-    "short_name": "ZerCompras",
+    "name": "ZerShopping",
+    "short_name": "ZerShopping",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#2E7D32",

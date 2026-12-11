@@ -36,7 +36,7 @@ class ZerComprasApp extends StatelessWidget {
   Widget build(BuildContext context) {
     const semilla = Color(0xFF2E7D32);
     return MaterialApp(
-      title: 'ZerCompras - v$versionZer',
+      title: 'ZerShopping - v$versionZer',
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: mensajero,
       // Títulos de las barras de arriba pegados a la izquierda (en Mac e iPhone Flutter los centraría).

@@ -1,5 +1,5 @@
 # Uso: cd ~/ClaudeRoot/zercompras/assets/icono && python3 dibujar.py  (necesita Pillow). Después: node ../../contrato/sincronizar.mjs
-# Ícono de ZerCompras: carrito de compras blanco sobre degradé verde (1024x1024, sin transparencia).
+# Ícono de ZerShopping: carrito de compras blanco sobre degradé verde (1024x1024, sin transparencia).
 from PIL import Image, ImageDraw, ImageFilter
 
 S = 4096  # se dibuja grande y se reduce (bordes suaves)

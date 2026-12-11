@@ -52,7 +52,7 @@ final class Remoto: Almacen, @unchecked Sendable {
         return valorInt(j["aviso"])
     }
 
-    /// Comprueba que la dirección responde y es un servidor de ZerCompras. Devuelve su versión.
+    /// Comprueba que la dirección responde y es un servidor de ZerShopping. Devuelve su versión.
     func probar() async throws -> String {
         let host = base.host ?? ""
         let resultado: (Data, URLResponse)
@@ -65,10 +65,10 @@ final class Remoto: Almacen, @unchecked Sendable {
         }
         let (datos, respuesta) = resultado
         let codigo = (respuesta as? HTTPURLResponse)?.statusCode ?? 0
-        if codigo != 200 { throw ErrorZer("\(host) respondió \(codigo): no parece un servidor de ZerCompras.") }
+        if codigo != 200 { throw ErrorZer("\(host) respondió \(codigo): no parece un servidor de ZerShopping.") }
         guard let j = try? JSONSerialization.jsonObject(with: datos) as? [String: Any],
-              j["app"] as? String == "ZerCompras", let v = j["version"] as? String else {
-            throw ErrorZer("\(host) no es un servidor de ZerCompras.")
+              ["ZerCompras", "ZerShopping"].contains(j["app"] as? String ?? ""), let v = j["version"] as? String else {
+            throw ErrorZer("\(host) no es un servidor de ZerShopping.")
         }
         return v
     }

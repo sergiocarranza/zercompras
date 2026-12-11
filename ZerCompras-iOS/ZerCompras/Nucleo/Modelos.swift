@@ -1,4 +1,4 @@
-// Modelos de ZerCompras. Cada uno se arma desde una fila (de SQLite o del JSON de la API) y se convierte
+// Modelos de ZerShopping. Cada uno se arma desde una fila (de SQLite o del JSON de la API) y se convierte
 // de vuelta con `fila`, con las mismas claves que zercompras/nucleo/lib/modelos.dart.
 import Foundation
 

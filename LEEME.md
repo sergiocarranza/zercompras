@@ -1,9 +1,9 @@
-# ZerCompras
+# ZerShopping
 
 App Flutter para planear y registrar las compras del supermercado, con base **SQLite** en cada equipo (iPhone, iPad,
 Android y Mac). No usa Google Cloud ni ningún servidor externo.
 
-**Sincronizar:** la Mac (con ZerCompras abierta) es el punto de encuentro. En el iPhone o el iPad, el botón ↻ de arriba
+**Sincronizar:** la Mac (con ZerShopping abierta) es el punto de encuentro. En el iPhone o el iPad, el botón ↻ de arriba
 (o Maestros → ⚙︎ Sincronizar) le manda a la Mac lo que ella no tiene y se trae lo que le falta. **Solo se suma:** no se
 pisa ni se borra nada; lo único que se completa son la tienda y la descripción de un producto del plan cuando en un
 equipo están vacías y en el otro no. Cada dato muestra con un ícono de color en qué equipo se ingresó: 🖥 computadora (azul) = Mac,
@@ -27,13 +27,13 @@ Swift. Todo junto: `zsh ~/ClaudeRoot/zercompras/contrato/probar.sh`. Reglas para
 
 ## Sincronizar entre la Mac, el iPhone y el iPad
 
-1. Abrí ZerCompras en la Mac y entrá a **Maestros → ⚙︎**: muestra la dirección de la Mac (por ejemplo
+1. Abrí ZerShopping en la Mac y entrá a **Maestros → ⚙︎**: muestra la dirección de la Mac (por ejemplo
    `sergios-macbook-air.local`). La app de la Mac escucha en el puerto **3003** mientras está abierta (la primera vez
    macOS puede preguntar si permite conexiones entrantes: Permitir).
 2. En el iPhone o iPad: **Maestros → ⚙︎ → Dirección de la Mac** → esa dirección → **Sincronizar ahora**. Después alcanza
    con el botón ↻ de arriba en cualquier pestaña. Fuera de casa: con Tailscale encendido en los dos, el nombre de la Mac en
    Tailscale (`mi-mac.tu-red.ts.net`). iOS pide permiso para usar la red local: Permitir.
-3. **Solos:** el iPhone/iPad (y Android) sincronizan sin tocar nada al abrir ZerCompras y cada 30 segundos mientras
+3. **Solos:** el iPhone/iPad (y Android) sincronizan sin tocar nada al abrir ZerShopping y cada 30 segundos mientras
    está abierta; cada 5 segundos preguntan a la Mac si hay aviso (`GET /api/aviso`, liviano). En la Mac, **Maestros → ⚙︎
    → Enviar a los equipos** cambia ese aviso y los equipos abiertos sincronizan en unos segundos (también cuando otro
    equipo le sumó datos a la Mac). Si llega algo nuevo aparece «Llegaron N datos nuevos de la Mac»; si no, las pantallas
@@ -61,9 +61,9 @@ versión 3 del esquema (identificador y origen de cada dato, número de compra).
 | **Comprar** | Se elige uno de los planes activos (o «Comprar sin plan»); con la compra ya empezada, tocar «Plan: …» en el encabezado permite pasar a otro plan activo (si hay productos marcados o con precio, pide confirmación porque se descartan; el plan anterior queda como estaba) y se registra la fecha de hoy (tocar el encabezado para cambiarla) y la moneda predeterminada (el chip de moneda permite cambiarla). Los productos van agrupados por tienda (plegadas: un toque las abre; cada una muestra cuántos van comprados). Lo que se agrega o cambia en el plan mientras se compra entra en la compra abierta. Cada producto tiene un checkbox a la izquierda y otro a la derecha que se marcan y desmarcan juntos, un botón ⇄ para pasarlo a otra tienda y los campos **Cantidad** y **Precio** (se graban al salir del campo o con Enter). Se pueden agregar productos no planeados (🛒+) y quitar productos deslizando a la izquierda. Abajo: cuántos van comprados y el total. |
 | **Cerrar compra** | Graba todo. Si quedaron productos sin marcar pregunta si se agregan a un **Plan de Compra Nuevo** («Pendientes de Compra # xxxx»). El plan usado pasa a «ejecutado». Muestra el encabezado: **Compra # xxxx, Cerrada: dd/mm/aaaa, total gastado**. |
 | **Historial** | Encabezados de las compras cerradas y su detalle (comprados / no comprados, precio de cada uno). |
-| **Barras** | Arriba, en cada pestaña: el carrito y «ZerCompras - v<versión>» (en la Mac también en el título de la ventana). Abajo, la barra de pestañas siempre visible, también dentro del detalle de un plan, de una compra o de la lista de productos (volver a tocar la pestaña regresa a su pantalla principal). |
+| **Barras** | Arriba, en cada pestaña: el carrito y «ZerShopping - v<versión>» (en la Mac también en el título de la ventana). Abajo, la barra de pestañas siempre visible, también dentro del detalle de un plan, de una compra o de la lista de productos (volver a tocar la pestaña regresa a su pantalla principal). |
 | **Ventana (Mac)** | Abre de 600 × 750 (ancho × alto), centrada; `macos/Runner/MainFlutterWindow.swift`. |
-| **Acerca de** | Tocar el nombre «ZerCompras - v…» arriba a la izquierda abre una ventana con título, autor, versión y lenguaje; tocarla la cierra. |
+| **Acerca de** | Tocar el nombre «ZerShopping - v…» arriba a la izquierda abre una ventana con título, autor, versión y lenguaje; tocarla la cierra. |
 | **Bitácora** | Solo en la Mac: el ícono del libro junto al nombre abre la bitácora de cambios (`BITACORA.md`). |
 | **Agregar** | Siempre con el ícono **＋** (sin botones de texto). Cada grupo plegable (categoría o tienda) tiene además su propio ＋, que agrega en ese grupo sin abrirlo ni cerrarlo: producto en esa categoría (Maestros y lista de productos), producto del plan en esa tienda, producto no planeado en esa tienda. También: nuevo plan, producto del plan, producto no planeado, nuevo producto, categoría, unidad y cada pestaña de Maestros. |
 | **Maestros compactos** | Filas de poca altura. En Productos, cada categoría es un enlace azul subrayado (abre/cierra) con la cantidad a su lado y el ＋ a la derecha. En Categorías, Tiendas y Unidades la cantidad (productos; en Tiendas, productos de los planes abiertos que faltan comprar ahí; productos que la usan) va al medio de la fila; cada categoría tiene su ＋ para un producto nuevo en ella. |

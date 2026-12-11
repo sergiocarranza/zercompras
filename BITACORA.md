@@ -1,6 +1,10 @@
-# Bitácora de cambios de ZerCompras
+# Bitácora de cambios de ZerShopping (antes ZerCompras)
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
+
+## 1.19.0 — 11 de diciembre de 2026
+- La app pasa a llamarse **ZerShopping** (antes ZerCompras): nombre bajo el ícono, barra de arriba, ventana y menú de la Mac, «Acerca de», mensajes y documentación. Los datos, la carpeta del proyecto, el repositorio y los identificadores internos no cambian.
+- Sincroniza igual con equipos que todavía tienen la versión anterior.
 
 ## 1.18.1 — 11 de diciembre de 2026
 - App de Mac (Flutter): el título de la barra también va en dos líneas, «ZerCompras» y debajo la versión, como en el iPhone. La ventana sigue titulada «ZerCompras - v…».

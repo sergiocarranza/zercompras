@@ -1,6 +1,6 @@
-# Contrato de ZerCompras (Dart ↔ Swift)
+# Contrato de ZerShopping (Dart ↔ Swift)
 
-ZerCompras existe en dos lenguajes:
+ZerShopping existe en dos lenguajes:
 
 | Dónde | Lenguaje | Qué es |
 |---|---|---|

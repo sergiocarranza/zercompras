@@ -32,13 +32,13 @@ Future<String> iniciarPuntoDeEncuentro(Almacen almacen, {void Function()? alReci
     await s.iniciar(puerto: puertoMac, direccion: InternetAddress.anyIPv4);
   } on SocketException catch (e) {
     throw ErrorZer('No se pudo abrir el puerto $puertoMac para sincronizar (${e.osError?.message ?? e.message}). '
-        '¿Hay otra copia de ZerCompras abierta?');
+        '¿Hay otra copia de ZerShopping abierta?');
   }
   _servidor = s;
   return direccionDeEstaMac();
 }
 
-/// Pide a los iPhone/iPad con ZerCompras abierta que sincronicen ya (cambia el aviso del punto de encuentro).
+/// Pide a los iPhone/iPad con ZerShopping abierta que sincronicen ya (cambia el aviso del punto de encuentro).
 bool avisarEquipos() {
   _servidor?.avisarEquipos();
   return _servidor != null;

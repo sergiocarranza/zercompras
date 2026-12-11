@@ -1,4 +1,4 @@
-/// Núcleo de ZerCompras: todo lo que comparten la app y el servidor central.
+/// Núcleo de ZerShopping: todo lo que comparten la app y el servidor central.
 library;
 
 export 'almacen.dart';

@@ -13,8 +13,8 @@ class MainFlutterWindow: NSWindow {
 
     super.awakeFromNib()
 
-    // Título de la ventana: «ZerCompras - v…» (la versión sale de pubspec.yaml)
+    // Título de la ventana: «ZerShopping - v…» (la versión sale de pubspec.yaml)
     let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-    self.title = "ZerCompras - v\(version)"
+    self.title = "ZerShopping - v\(version)"
   }
 }

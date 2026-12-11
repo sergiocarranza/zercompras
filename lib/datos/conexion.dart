@@ -1,5 +1,5 @@
 // Los datos de este equipo y la sincronización con la Mac.
-// Cada equipo trabaja con su propia base. La Mac (con ZerCompras abierta) es el punto de encuentro: el iPhone y el
+// Cada equipo trabaja con su propia base. La Mac (con ZerShopping abierta) es el punto de encuentro: el iPhone y el
 // iPad le mandan lo que ella no tiene y se traen lo que les falta («Sincronizar»). Solo se suma; no se pisa ni se
 // borra nada. Gemelo en Swift: ZerCompras-iOS/ZerCompras/Vistas/Conexion.swift.
 
@@ -91,7 +91,7 @@ class Conexion {
     return t == null ? null : DateTime.tryParse(t);
   }
 
-  /// En la Mac: pide a los iPhone/iPad con ZerCompras abierta que sincronicen ya. false si la Mac no recibe.
+  /// En la Mac: pide a los iPhone/iPad con ZerShopping abierta que sincronicen ya. false si la Mac no recibe.
   static bool enviarALosEquipos() => avisarEquipos();
 
   // ---------------------------------------------------------------- sincronización automática (iPhone/iPad/Android)
@@ -159,7 +159,7 @@ class Conexion {
       try {
         await mac.probar();
       } on ErrorZer {
-        throw ErrorZer('No responde la Mac (${u.host}). Revisá que ZerCompras esté abierta en la Mac y que este '
+        throw ErrorZer('No responde la Mac (${u.host}). Revisá que ZerShopping esté abierta en la Mac y que este '
             'equipo esté en la misma red Wi-Fi (o con Tailscale encendido).');
       }
       final r = await mac.sincronizar(await actual.exportar());
