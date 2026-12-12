@@ -320,12 +320,12 @@ struct ComprarVista: View {
         .accessibilityLabel("Cancelar: no se compra")
     }
 
-    /// Salvar (salvavidas naranja, a la derecha de cada producto): confirma que se compró; confirmado, queda resaltado.
+    /// Salvar (ícono azul de guardar, a la derecha de cada producto): confirma que se compró; confirmado, queda resaltado.
     private func botonSalvar(_ it: Item) -> some View {
         Button { marcar(it, true) } label: {
-            Image(systemName: "lifepreserver.fill").font(.title3).foregroundStyle(.orange)
+            Image("Guardar").resizable().frame(width: 24, height: 24)
                 .frame(width: 30, height: 30)
-                .background(Circle().fill(Color.orange.opacity(it.comprado ? 0.2 : 0)))
+                .background(Circle().fill(Color.blue.opacity(it.comprado ? 0.2 : 0)))
         }
         .buttonStyle(.borderless)
         .accessibilityLabel(it.comprado ? "Comprado" : "Salvar: comprado")

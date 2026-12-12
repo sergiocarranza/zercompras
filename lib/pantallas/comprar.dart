@@ -1,5 +1,5 @@
 // Opción «Comprar»: elegir un plan (o ninguno), registrar la fecha, marcar lo comprado con los
-// en cada producto Cancelar (X roja, izquierda) y Salvar (salvavidas naranja, derecha), anotar precios y «Cerrar compra».
+// en cada producto Cancelar (X roja, izquierda) y Salvar (ícono azul de guardar, derecha), anotar precios y «Cerrar compra».
 
 import 'package:material_ui/material_ui.dart';
 
@@ -300,7 +300,7 @@ class _PantallaComprarState extends State<PantallaComprar> {
   Widget _fila(Item it, String simbolo) {
     final tema = Theme.of(context);
     // Cancelar (X roja, a la izquierda): no se compra / deshace lo confirmado. Se ve apagada si no hay nada
-    // que deshacer. Salvar (salvavidas naranja, a la derecha): confirma que se compró; confirmado, queda resaltado.
+    // que deshacer. Salvar (ícono azul de guardar, a la derecha): confirma que se compró; confirmado, queda resaltado.
     final cancelar = IconButton(
       visualDensity: VisualDensity.compact,
       tooltip: 'Cancelar: no se compra',
@@ -312,7 +312,7 @@ class _PantallaComprarState extends State<PantallaComprar> {
       tooltip: it.comprado ? 'Comprado' : 'Salvar: comprado',
       isSelected: it.comprado,
       style: IconButton.styleFrom(
-        backgroundColor: it.comprado ? const Color(0xFFFB8C00).withValues(alpha: 0.18) : null,
+        backgroundColor: it.comprado ? const Color(0xFF2979FF).withValues(alpha: 0.18) : null,
       ),
       onPressed: () => _marcar(it, true),
       icon: const IconoGuardar(),

@@ -72,12 +72,14 @@ Future<String?> pedirTexto(BuildContext context, String titulo,
   );
 }
 
-/// Ícono de guardar: un salvavidas naranja.
+/// Ícono de guardar: flecha blanca hacia la bandeja, en un círculo azul (assets/iconos/guardar.png;
+/// el mismo que ~/ClaudeRoot/iconos/guardar.png y que la imagen «Guardar» de la app SwiftUI).
 class IconoGuardar extends StatelessWidget {
   final double tamano;
   const IconoGuardar({super.key, this.tamano = 22});
   @override
-  Widget build(BuildContext context) => Icon(Icons.support, size: tamano, color: const Color(0xFFFB8C00));
+  Widget build(BuildContext context) =>
+      Image.asset('assets/iconos/guardar.png', width: tamano, height: tamano, filterQuality: FilterQuality.medium);
 }
 
 /// Ícono de cancelar: una «X» gruesa roja.
@@ -107,7 +109,7 @@ class _PintarX extends CustomPainter {
   bool shouldRepaint(_PintarX o) => o.color != color;
 }
 
-/// Botón «Guardar» de los diálogos (salvavidas naranja).
+/// Botón «Guardar» de los diálogos (ícono azul de guardar).
 class BotonGuardar extends StatelessWidget {
   final VoidCallback? alTocar;
   final String texto;

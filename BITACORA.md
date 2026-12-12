@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.20.0 — 12 de diciembre de 2026
+- Ícono nuevo de Guardar/Salvar en todas las pantallas: flecha blanca hacia la bandeja en un círculo azul (antes, salvavidas naranja). En Comprar, el producto confirmado se resalta en azul.
+
 ## 1.19.1 — 11 de diciembre de 2026
 - Android: se permite la conexión http con la Mac, sin la cual el teléfono no podía sincronizar.
 

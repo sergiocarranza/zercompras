@@ -1,7 +1,7 @@
 name: zercompras
 description: ZerShopping — asistente para planear y registrar las compras del supermercado (SQLite local o servidor central en Google Cloud).
 publish_to: none
-version: 1.19.1+11901
+version: 1.20.0+12000
 
 environment:
   sdk: ^3.6.0
@@ -47,4 +47,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icono/icono.png
+    - assets/iconos/guardar.png
     - BITACORA.md

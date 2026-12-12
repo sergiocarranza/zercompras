@@ -171,7 +171,7 @@ extension View {
     func tecladoListo() -> some View { modifier(TecladoListo()) }
 }
 
-/// Botón «Guardar»: salvavidas naranja.
+/// Botón «Guardar»: ícono azul de guardar (imagen «Guardar» del catálogo; gemela de IconoGuardar en Flutter).
 struct BotonGuardar: View {
     var titulo = "Guardar"
     let accion: () -> Void
@@ -180,10 +180,10 @@ struct BotonGuardar: View {
             Label {
                 Text(titulo)
             } icon: {
-                Image(systemName: "lifepreserver.fill").foregroundStyle(.orange)
+                Image("Guardar").resizable().frame(width: 20, height: 20)
             }
         }
-        .tint(.orange)
+        .tint(.blue)
     }
 }
 
@@ -226,7 +226,7 @@ struct BotonMoverTienda: View {
     }
 }
 
-/// Hoja chica para escribir un texto, con Cancelar (X roja) y Guardar (salvavidas naranja).
+/// Hoja chica para escribir un texto, con Cancelar (X roja) y Guardar (ícono azul de guardar).
 struct HojaTexto: View {
     let titulo: String
     var etiqueta = "Nombre"
