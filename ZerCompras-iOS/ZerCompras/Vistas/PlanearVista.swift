@@ -226,7 +226,7 @@ struct DetallePlan: View {
                 Menu {
                     Button("Sin tienda") { todos(nil) }
                     ForEach(tiendas) { t in Button(t.nombre) { todos(t.id) } }
-                } label: { Label("Tienda para todos", systemImage: "storefront") }.tint(ColorIcono.tienda)
+                } label: { Label { Text("Tienda para todos") } icon: { IconoTienda(tamano: 22) } }.tint(ColorIcono.tienda)
             }
         }
     }

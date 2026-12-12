@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.21.0 — 12 de diciembre de 2026
+- Ícono nuevo de tienda (local con toldo de colores y carrito) en todo lo que es tienda: Maestros → Tiendas (pestaña y renglones), «Pasar a otra tienda» en Planear y en Comprar, «Tienda para todos» en Planear y la etiqueta de tienda.
+
 ## 1.20.1 — 12 de diciembre de 2026
 - Mac: «Enviar a los equipos» (Maestros → ⚙︎) lleva el ícono nuevo de subir, una nube azul con flecha hacia arriba.
 

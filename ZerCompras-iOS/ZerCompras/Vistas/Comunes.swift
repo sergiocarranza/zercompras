@@ -57,7 +57,7 @@ struct SelectorTienda: View {
             ForEach(tiendas) { t in Button(t.nombre) { alCambiar(t.id) } }
         } label: {
             HStack(spacing: 4) {
-                Image(systemName: "storefront").foregroundStyle(ColorIcono.tienda)
+                IconoTienda(tamano: 16)
                 Text(nombre).lineLimit(1)
                 Image(systemName: "chevron.down").font(.caption2).foregroundStyle(ColorIcono.info)
             }
@@ -187,6 +187,15 @@ struct BotonGuardar: View {
     }
 }
 
+/// Ícono de tienda: local con toldo de colores y carrito (imagen «Tienda» del catálogo; gemela de IconoTienda en
+/// Flutter). Se usa en todo lo que es tienda: Maestros → Tiendas, pasar a otra tienda, etc.
+struct IconoTienda: View {
+    var tamano: CGFloat = 22
+    var body: some View {
+        Image("Tienda").renderingMode(.original).resizable().interpolation(.high).frame(width: tamano, height: tamano)
+    }
+}
+
 /// Botón «Cancelar»: «X» gruesa roja.
 struct BotonCancelar: View {
     let accion: () -> Void
@@ -219,7 +228,7 @@ struct BotonMoverTienda: View {
                 }
             }
         } label: {
-            Image(systemName: "arrow.left.arrow.right.circle").imageScale(.large).foregroundStyle(ColorIcono.mover)
+            IconoTienda(tamano: 24)
         }
         .buttonStyle(.borderless)
         .accessibilityLabel("Pasar a otra tienda")

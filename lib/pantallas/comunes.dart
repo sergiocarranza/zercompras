@@ -82,6 +82,16 @@ class IconoGuardar extends StatelessWidget {
       Image.asset('assets/iconos/guardar.png', width: tamano, height: tamano, filterQuality: FilterQuality.medium);
 }
 
+/// Ícono de tienda: local con toldo de colores y carrito (assets/iconos/tienda.png; el mismo que la imagen
+/// «Tienda» de la app SwiftUI). Se usa en todo lo que es tienda: Maestros → Tiendas, pasar a otra tienda, etc.
+class IconoTienda extends StatelessWidget {
+  final double tamano;
+  const IconoTienda({super.key, this.tamano = 22});
+  @override
+  Widget build(BuildContext context) =>
+      Image.asset('assets/iconos/tienda.png', width: tamano, height: tamano, filterQuality: FilterQuality.medium);
+}
+
 /// Ícono de cancelar: una «X» gruesa roja.
 class IconoCancelar extends StatelessWidget {
   final double tamano;
@@ -146,7 +156,7 @@ class BotonMoverTienda extends StatelessWidget {
         boton: (context, abrirCerrar) => IconButton(
           tooltip: 'Pasar a otra tienda',
           visualDensity: VisualDensity.compact,
-          icon: const Icon(Icons.move_down, color: ColoresIcono.mover),
+          icon: const IconoTienda(tamano: 24),
           onPressed: abrirCerrar,
         ),
       );
@@ -619,7 +629,7 @@ class SelectorTienda extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.storefront_outlined, size: 14, color: ColoresIcono.tienda),
+              const IconoTienda(tamano: 16),
               const SizedBox(width: 4),
               Flexible(
                 child: Text(nombre, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.labelMedium),

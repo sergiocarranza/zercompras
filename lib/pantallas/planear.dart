@@ -262,7 +262,7 @@ class _DetallePlanState extends State<DetallePlan> {
               alElegir: _tiendaParaTodos,
               boton: (context, abrirCerrar) => IconButton(
                 tooltip: 'Tienda para todos',
-                icon: const Icon(Icons.storefront, color: ColoresIcono.tienda),
+                icon: const IconoTienda(tamano: 24),
                 onPressed: abrirCerrar,
               ),
             ),

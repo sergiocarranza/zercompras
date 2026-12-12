@@ -115,7 +115,7 @@ struct PestanasMaestros: View {
                                 withAnimation { lector.scrollTo(p, anchor: .center) }
                             } label: {
                                 VStack(spacing: 2) {
-                                    Image(systemName: p.icono).foregroundStyle(p.color)
+                                    if p == .tiendas { IconoTienda(tamano: 22) } else { Image(systemName: p.icono).foregroundStyle(p.color) }
                                     Text(p.rawValue)
                                         .font(.caption.weight(parte == p ? .semibold : .regular))
                                         .foregroundStyle(parte == p ? Color.accentColor : Color.primary)
@@ -434,7 +434,7 @@ struct NombresLista: View {
                     HStack(spacing: 8) {
                         Button { texto = f.nombre; renombrando = f } label: {
                             HStack(spacing: 6) {
-                                if detalles { Image(systemName: icono).foregroundStyle(icono == "storefront" ? ColorIcono.tienda : ColorIcono.categoria) }
+                                if detalles { if icono == "storefront" { IconoTienda(tamano: 20) } else { Image(systemName: icono).foregroundStyle(ColorIcono.categoria) } }
                                 VStack(alignment: .leading, spacing: 1) {
                                     HStack(spacing: 6) {
                                         Text(f.nombre).foregroundStyle(.primary)

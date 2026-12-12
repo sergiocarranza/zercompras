@@ -252,7 +252,7 @@ class _PantallaMaestrosState extends State<PantallaMaestros> with SingleTickerPr
                             tabs: const [
                               Tab(icon: Icon(Icons.shopping_basket_outlined, color: ColoresIcono.producto), text: 'Productos'),
                               Tab(icon: Icon(Icons.category_outlined, color: ColoresIcono.categoria), text: 'Categorías'),
-                              Tab(icon: Icon(Icons.storefront_outlined, color: ColoresIcono.tienda), text: 'Tiendas'),
+                              Tab(icon: IconoTienda(tamano: 24), text: 'Tiendas'),
                               Tab(icon: Icon(Icons.straighten, color: ColoresIcono.unidad), text: 'Unidades'),
                               Tab(icon: Icon(Icons.payments_outlined, color: ColoresIcono.moneda), text: 'Monedas'),
                             ],
@@ -520,7 +520,11 @@ class _ListaNombresState extends State<_ListaNombres> {
                 return ListTile(
                   dense: true,
                   visualDensity: const VisualDensity(vertical: -4),
-                  leading: _detalles ? Icon(widget.icono, size: 20, color: widget.colorIcono) : null,
+                  leading: _detalles
+                      ? (widget.icono == Icons.storefront_outlined
+                          ? const IconoTienda(tamano: 20)
+                          : Icon(widget.icono, size: 20, color: widget.colorIcono))
+                      : null,
                   // Nombre a la izquierda y la cantidad al medio (lejos de los botones de la derecha).
                   title: Row(children: [
                     Expanded(
