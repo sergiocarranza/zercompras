@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.20.1 — 12 de diciembre de 2026
+- Mac: «Enviar a los equipos» (Maestros → ⚙︎) lleva el ícono nuevo de subir, una nube azul con flecha hacia arriba.
+
 ## 1.20.0 — 12 de diciembre de 2026
 - Ícono nuevo de Guardar/Salvar en todas las pantallas: flecha blanca hacia la bandeja en un círculo azul (antes, salvavidas naranja). En Comprar, el producto confirmado se resalta en azul.
 

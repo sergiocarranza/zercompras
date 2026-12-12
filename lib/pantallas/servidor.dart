@@ -129,13 +129,14 @@ class _PantallaSincronizarState extends State<PantallaSincronizar> {
         const SizedBox(height: 12),
         Align(
           alignment: Alignment.centerLeft,
-          child: FilledButton.icon(
+          // Ícono de subir (assets/iconos/subir.png, de ~/ClaudeRoot/iconos): la Mac manda el aviso a los equipos.
+          child: FilledButton.tonalIcon(
             onPressed: () => avisar(
                 context,
                 Conexion.enviarALosEquipos()
                     ? 'Listo: los iPhone/iPad con ZerShopping abierta sincronizan en unos segundos.'
                     : 'Esta Mac no está recibiendo sincronizaciones.'),
-            icon: const Icon(Icons.send_to_mobile),
+            icon: Image.asset('assets/iconos/subir.png', width: 22, height: 22, filterQuality: FilterQuality.medium),
             label: const Text('Enviar a los equipos'),
           ),
         ),
