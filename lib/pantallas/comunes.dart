@@ -864,3 +864,32 @@ class _DesplazableConFlechasState extends State<DesplazableConFlechas> {
         ),
       );
 }
+
+
+/// v1.25.0: número consecutivo de cada renglón (1, 2, 3…) en el orden en que se muestran: por tienda, como
+/// agruparPorTienda, y dentro de cada tienda en su orden. Cuenta también las tiendas replegadas.
+Map<int, int> numerarPorTienda(List<Item> items) {
+  final n = <int, int>{};
+  var k = 0;
+  for (final g in agruparPorTienda(items)) {
+    for (final it in g.items) {
+      n[it.id] = ++k;
+    }
+  }
+  return n;
+}
+
+/// El número del renglón, a la izquierda del producto («3.»). Gemelo: NumeroFila en Comunes.swift.
+class NumeroFila extends StatelessWidget {
+  final int? numero;
+  const NumeroFila(this.numero, {super.key});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 28,
+        child: Text(numero == null ? '' : '$numero.',
+            textAlign: TextAlign.right,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: Theme.of(context).colorScheme.outline, fontFeatures: const [FontFeature.tabularFigures()])),
+      );
+}

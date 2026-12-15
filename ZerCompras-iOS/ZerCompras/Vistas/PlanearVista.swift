@@ -191,6 +191,7 @@ struct DetallePlan: View {
                 .buttonStyle(.borderless)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
+                    NumeroFila(numero: numerarPorTienda(items)[it.id]) // v1.25.0: 1, 2, 3… en todo el plan
                     Text(it.producto).font(.body.weight(.medium))
                     IconoOrigen(origen: it.origen)
                 }

@@ -231,6 +231,7 @@ class _DetallePlanState extends State<DetallePlan> {
 
   @override
   Widget build(BuildContext context) {
+    _numero = numerarPorTienda(_items);
     return Scaffold(
       appBar: AppBar(
         title: Text(_plan?.nombre ?? 'Plan'),
@@ -304,6 +305,9 @@ class _DetallePlanState extends State<DetallePlan> {
     );
   }
 
+  /// Número consecutivo de cada producto del plan (v1.25.0).
+  Map<int, int> _numero = {};
+
   Widget _fila(Item it) {
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
@@ -319,6 +323,8 @@ class _DetallePlanState extends State<DetallePlan> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(children: [
+                                  NumeroFila(_numero[it.id]),
+                                  const SizedBox(width: 6),
                                   Flexible(child: Text(it.producto, style: Theme.of(context).textTheme.titleMedium)),
                                   const SizedBox(width: 6),
                                   IconoOrigen(it.origen),

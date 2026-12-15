@@ -196,6 +196,8 @@ class DetalleCompra extends StatefulWidget {
 class _DetalleCompraState extends State<DetalleCompra> {
   Compra? _compra;
   List<Item> _items = [];
+  /// v1.25.0: los comprados van por tienda; cada tienda empieza replegada y se despliega al tocarla.
+  final Set<int> _tiendasAbiertas = {};
 
   @override
   void initState() {
@@ -219,6 +221,7 @@ class _DetalleCompraState extends State<DetalleCompra> {
     final tema = Theme.of(context);
     final comprados = _items.where((i) => i.comprado).toList();
     final noComprados = _items.where((i) => !i.comprado).toList();
+    final numeros = numerarPorTienda(comprados);
     return Scaffold(
       appBar: AppBar(title: Text(c == null ? 'Compra' : numeroCompra(c.numero))),
       body: c == null
@@ -246,25 +249,26 @@ class _DetalleCompraState extends State<DetalleCompra> {
                     ],
                   ),
                 ),
-                // v1.23.0: subtotal por tienda de lo comprado (suman el Total gastado).
-                if (comprados.isNotEmpty) ...[
-                  _titulo(context, 'Subtotal por tienda'),
-                  for (final g in agruparPorTienda(comprados))
-                    ListTile(
-                      dense: true,
-                      leading: const IconoTienda(tamano: 22),
-                      title: Text(g.nombre),
-                      subtitle: Text(g.items.length == 1 ? '1 producto' : '${g.items.length} productos'),
-                      trailing: Text(
-                          montoConMoneda(g.items.fold<double>(0, (s, i) => s + (i.precio ?? 0)), c.monedaSimbolo),
-                          style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                    ),
-                ],
+                // v1.25.0: lo comprado, agrupado por tienda. Cada tienda muestra siempre su subtotal (suman el Total
+                // gastado) y se despliega o repliega al tocarla; los productos van numerados 1, 2, 3…
                 _titulo(context, 'Comprados (${comprados.length})'),
-                for (final it in comprados) _fila(context, it),
+                for (final g in agruparPorTienda(comprados)) ...[
+                  EncabezadoPlegable(
+                    titulo: g.nombre,
+                    abierto: _tiendasAbiertas.contains(g.id),
+                    alTocar: () => setState(() {
+                      if (!_tiendasAbiertas.remove(g.id)) _tiendasAbiertas.add(g.id);
+                    }),
+                    detalle: '${g.items.length == 1 ? '1 producto' : '${g.items.length} productos'} · '
+                        '${montoConMoneda(g.items.fold<double>(0, (s, i) => s + (i.precio ?? 0)), c.monedaSimbolo)}',
+                  ),
+                  const Divider(height: 1),
+                  if (_tiendasAbiertas.contains(g.id))
+                    for (final it in g.items) _fila(context, it, numeros[it.id]),
+                ],
                 if (noComprados.isNotEmpty) ...[
                   _titulo(context, 'No comprados (${noComprados.length})'),
-                  for (final it in noComprados) _fila(context, it),
+                  for (final it in noComprados) _fila(context, it, null),
                 ],
               ],
             ),
@@ -277,11 +281,12 @@ class _DetalleCompraState extends State<DetalleCompra> {
             style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Theme.of(context).colorScheme.primary)),
       );
 
-  Widget _fila(BuildContext context, Item it) => ListTile(
+  Widget _fila(BuildContext context, Item it, int? numero) => ListTile(
         dense: true,
         leading: Icon(it.comprado ? Icons.check_box : Icons.check_box_outline_blank,
             color: it.comprado ? ColoresIcono.agregar : ColoresIcono.info),
         title: Row(children: [
+          if (numero != null) ...[NumeroFila(numero), const SizedBox(width: 6)],
           Flexible(child: Text(it.producto)),
           const SizedBox(width: 6),
           IconoOrigen(it.origen),

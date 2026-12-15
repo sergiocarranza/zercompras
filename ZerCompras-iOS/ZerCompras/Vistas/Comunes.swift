@@ -578,3 +578,28 @@ struct BotonSincronizar: View {
         .sheet(isPresented: $configurar) { NavigationStack { ServidorVista() } }
     }
 }
+
+/// v1.25.0: número consecutivo de cada renglón (1, 2, 3…) en el orden en que se muestran: por tienda, como
+/// agruparPorTienda, y dentro de cada tienda en su orden. Cuenta también las tiendas replegadas.
+func numerarPorTienda(_ items: [Item]) -> [Int: Int] {
+    var n: [Int: Int] = [:]
+    var k = 0
+    for g in agruparPorTienda(items) {
+        for it in g.items {
+            k += 1
+            n[it.id] = k
+        }
+    }
+    return n
+}
+
+/// El número del renglón, a la izquierda del producto («3.»). Gemelo: NumeroFila en comunes.dart.
+struct NumeroFila: View {
+    let numero: Int?
+    var body: some View {
+        Text(numero.map { "\($0)." } ?? "")
+            .font(.subheadline.weight(.semibold).monospacedDigit())
+            .foregroundStyle(.secondary)
+            .frame(minWidth: 24, alignment: .trailing)
+    }
+}

@@ -141,6 +141,8 @@ struct DetalleCompra: View {
     @EnvironmentObject var avisos: Avisos
     @State private var compra: Compra?
     @State private var items: [Item] = []
+    /// v1.25.0: los comprados van por tienda; cada tienda empieza replegada y se despliega al tocarla.
+    @State private var tiendasAbiertas: Set<Int> = []
 
     var body: some View {
         List {
@@ -160,28 +162,22 @@ struct DetalleCompra: View {
                 }
                 let comprados = items.filter(\.comprado)
                 let noComprados = items.filter { !$0.comprado }
-                // v1.23.0: subtotal por tienda de lo comprado (suman el Total gastado).
+                // v1.25.0: lo comprado, agrupado por tienda. Cada tienda muestra siempre su subtotal (suman el Total
+                // gastado) y se despliega o repliega al tocarla; los productos van numerados 1, 2, 3…
+                let numeros = numerarPorTienda(comprados)
                 if !comprados.isEmpty {
-                    Section {
-                        ForEach(agruparPorTienda(comprados)) { g in
-                            HStack {
-                                IconoTienda(tamano: 22)
-                                VStack(alignment: .leading) {
-                                    Text(g.nombre)
-                                    Text(g.items.count == 1 ? "1 producto" : "\(g.items.count) productos")
-                                        .font(.caption).foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Text(montoConMoneda(g.items.reduce(0) { $0 + ($1.precio ?? 0) }, c.monedaSimbolo))
-                                    .font(.subheadline.weight(.semibold))
-                            }
-                        }
-                    } header: {
-                        TituloSeccion(texto: "Subtotal por tienda")
-                    }
+                    Section { EmptyView() } header: { TituloSeccion(texto: "Comprados (\(comprados.count))") }
                 }
-                Section { ForEach(comprados) { fila($0, c.monedaSimbolo) } } header: {
-                    TituloSeccion(texto: "Comprados (\(comprados.count))")
+                ForEach(agruparPorTienda(comprados)) { g in
+                    let abierta = tiendasAbiertas.contains(g.id)
+                    let subtotal = g.items.reduce(0) { $0 + ($1.precio ?? 0) }
+                    Section {
+                        if abierta { ForEach(g.items) { fila($0, c.monedaSimbolo, numero: numeros[$0.id]) } }
+                    } header: {
+                        EncabezadoPlegable(titulo: g.nombre, abierto: abierta,
+                                           detalle: "\(g.items.count == 1 ? "1 producto" : "\(g.items.count) productos") · \(montoConMoneda(subtotal, c.monedaSimbolo))",
+                                           alTocar: { if abierta { tiendasAbiertas.remove(g.id) } else { tiendasAbiertas.insert(g.id) } })
+                    }
                 }
                 if !noComprados.isEmpty {
                     Section { ForEach(noComprados) { fila($0, c.monedaSimbolo) } } header: {
@@ -200,8 +196,9 @@ struct DetalleCompra: View {
         }
     }
 
-    private func fila(_ it: Item, _ simbolo: String) -> some View {
+    private func fila(_ it: Item, _ simbolo: String, numero: Int? = nil) -> some View {
         HStack {
+            if let numero { NumeroFila(numero: numero) }
             Image(systemName: it.comprado ? "checkmark.square" : "square").foregroundStyle(it.comprado ? ColorIcono.agregar : ColorIcono.info)
             VStack(alignment: .leading) {
                 HStack(spacing: 6) { Text(it.producto); IconoOrigen(origen: it.origen) }

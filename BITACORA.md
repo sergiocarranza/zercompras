@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.25.0 — 14 de diciembre de 2026
+- Historial, detalle de una compra cerrada: lo comprado va agrupado por tienda. Cada tienda muestra siempre su cantidad de productos y su subtotal, empieza replegada y se despliega al tocarla (reemplaza la lista «Subtotal por tienda» de 1.23.0).
+- Plan y Comprar: los productos van numerados consecutivamente (1, 2, 3…) en el orden en que se ven, por tienda; la numeración sigue de una tienda a la siguiente. También en el detalle de una compra cerrada.
+
 ## 1.24.0 — 14 de diciembre de 2026
 - Historial: las compras cerradas se pueden **archivar** (menú ⋮ de cada compra en Flutter; deslizar a la izquierda o mantener apretado en iPhone/iPad), siempre preguntando antes. La compra archivada deja de verse en el Historial y en su total; no se borra nada.
 - Ícono de archivo arriba («Ver archivadas», con la cantidad): muestra también las archivadas, marcadas «Archivada», con la opción **Desarchivar**.

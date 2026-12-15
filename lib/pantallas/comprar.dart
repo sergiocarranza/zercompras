@@ -346,6 +346,8 @@ class _PantallaComprarState extends State<PantallaComprar> {
                       padding: const EdgeInsets.only(top: 6, bottom: 2),
                       child: Row(
                         children: [
+                          NumeroFila(_numero[it.id]),
+                          const SizedBox(width: 6),
                           Expanded(
                             child: Text(
                               it.producto,
@@ -418,8 +420,12 @@ class _PantallaComprarState extends State<PantallaComprar> {
 
   /// Los productos agrupados por tienda (en orden alfabético; «Sin tienda» al final). Cada tienda se abre y
   /// se cierra con un toque.
+  /// Número consecutivo de cada producto de la compra (v1.25.0).
+  Map<int, int> _numero = {};
+
   Widget _listaPorTienda(String simbolo) {
     final tema = Theme.of(context);
+    _numero = numerarPorTienda(_items);
     return ListView(
       padding: const EdgeInsets.only(bottom: 16),
       children: [

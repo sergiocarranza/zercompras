@@ -339,6 +339,7 @@ struct ComprarVista: View {
             VStack(alignment: .leading, spacing: 2) {
                 Button { marcar(it, !it.comprado) } label: {
                     HStack {
+                        NumeroFila(numero: numerarPorTienda(items)[it.id]) // v1.25.0: 1, 2, 3… en toda la compra
                         Text(it.producto)
                             .font(.body.weight(.medium))
                             .strikethrough(it.comprado)
