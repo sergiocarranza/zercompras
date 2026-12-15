@@ -120,7 +120,7 @@ let unidadesIniciales: [(String, String)] = [("Kilo", "Kg"), ("Gramos", "g"), ("
                                              ("Bolsa", "Bag")]
 
 final class BaseLocal: Almacen, @unchecked Sendable {
-    static let versionEsquema = 6
+    static let versionEsquema = 7
 
     /// Equipo donde se ingresan los datos nuevos: «mac», «iphone», «ipad»… («» = sin dato).
     var origen = ""
@@ -202,6 +202,7 @@ final class BaseLocal: Almacen, @unchecked Sendable {
             if version < 4 { try migrarA4() }
             if version < 5 { try migrarA5() }
             if version < 6 { try migrarA6() }
+            if version < 7 { try migrarA7() }
             try db.ejecutar("PRAGMA user_version = \(BaseLocal.versionEsquema)")
         }
     }
@@ -324,6 +325,20 @@ final class BaseLocal: Almacen, @unchecked Sendable {
 
     /// Versión 5: maestro de unidades. La unidad de cada producto se guarda como su abreviatura; las que ya
     /// estaban en uso y no son de las iniciales se agregan al maestro.
+    /// Versión 7 (v1.29.0): cuándo se archivó o desarchivó cada compra (UTC, con milisegundos), para sincronizarlo:
+    /// entre dos equipos gana el cambio más reciente.
+    private func migrarA7() throws {
+        try agregarColumna("compras", "archivada_cambio", "TEXT")
+    }
+
+    /// Momento en UTC con milisegundos («2026-12-15T02:40:00.123Z»), igual que en Dart: se compara como texto.
+    static func ahoraUtc() -> String {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        f.timeZone = TimeZone(identifier: "UTC")
+        return f.string(from: Date())
+    }
+
     /// Versión 6: compras archivadas (v1.24.0). Archivar solo las oculta del Historial; no se borra nada.
     private func migrarA6() throws {
         try agregarColumna("compras", "archivada", "INTEGER NOT NULL DEFAULT 0")
@@ -840,9 +855,12 @@ final class BaseLocal: Almacen, @unchecked Sendable {
     }
 
     /// Archiva (o desarchiva) una compra cerrada: el Historial la oculta (salvo «Ver archivadas»). No se borra nada.
-    /// Es de cada equipo: no viaja en la sincronización.
+    /// v1.29.0: se sincroniza; entre dos equipos gana el cambio más reciente (archivada_cambio).
     func archivarCompra(compraId: Int, archivada: Bool) async throws {
-        let n = try con { try db.cambiar("UPDATE compras SET archivada = ? WHERE id = ? AND estado = 'cerrada'", [archivada ? 1 : 0, compraId]) }
+        let n = try con {
+            try db.cambiar("UPDATE compras SET archivada = ?, archivada_cambio = ? WHERE id = ? AND estado = 'cerrada'",
+                           [archivada ? 1 : 0, BaseLocal.ahoraUtc(), compraId])
+        }
         if n == 0 { throw ErrorZer("Solo se pueden archivar compras cerradas.") }
     }
 
@@ -982,7 +1000,7 @@ final class BaseLocal: Almacen, @unchecked Sendable {
                     """),
                 "compras": try db.consultar("""
                     SELECT c.uid, c.numero, pl.uid AS plan_uid, c.fecha, c.estado, c.cerrada, c.total, m.uid AS moneda_uid,
-                           c.origen
+                           c.origen, c.archivada, c.archivada_cambio
                     FROM compras c LEFT JOIN planes pl ON pl.id = c.plan_id LEFT JOIN monedas m ON m.id = c.moneda_id
                     WHERE c.estado = 'cerrada' ORDER BY c.id
                     """),
@@ -1009,6 +1027,7 @@ final class BaseLocal: Almacen, @unchecked Sendable {
         var mapa: [String: [String: Int]] = [:]
         for t in tablasSincronizadas { mapa[t] = [:] }
         var completados = 0
+        var archivados = 0 // v1.29.0: compras que cambiaron de archivada/desarchivada por un cambio más reciente
 
         func uid(_ f: [String: Any], _ k: String = "uid") -> String? { f[k] as? String }
         func texto(_ f: [String: Any], _ k: String) -> String { (f[k] as? String) ?? "" }
@@ -1109,13 +1128,25 @@ final class BaseLocal: Almacen, @unchecked Sendable {
             let monedaPred = try db.entero("SELECT id FROM monedas ORDER BY predeterminada DESC, id LIMIT 1")
             for f in filas("compras") {
                 if texto(f, "estado") != "cerrada" { continue }
-                if try idPorUid("compras", uid(f)) != nil { continue }
+                let archivada = ((f["archivada"] as? Bool) ?? (valorInt(f["archivada"]) == 1)) ? 1 : 0
+                let cambio = (f["archivada_cambio"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+                if let ya = try idPorUid("compras", uid(f)) {
+                    // v1.29.0: la compra ya está; solo se trae su archivada/desarchivada si ese cambio es más reciente.
+                    guard let cambio else { continue }
+                    let local = try db.consultar("SELECT archivada, archivada_cambio FROM compras WHERE id = ?", [ya]).first
+                    if let cambioLocal = valorTexto(local?["archivada_cambio"]), cambio <= cambioLocal { continue }
+                    try db.correr("UPDATE compras SET archivada = ?, archivada_cambio = ? WHERE id = ?", [archivada, cambio, ya])
+                    if (valorInt(local?["archivada"]) ?? 0) != archivada { archivados += 1 }
+                    continue
+                }
                 try db.correr("""
-                    INSERT INTO compras(numero, plan_id, fecha, estado, cerrada, total, moneda_id, uid, origen)
-                    VALUES (?, ?, ?, 'cerrada', ?, ?, ?, ?, ?)
+                    INSERT INTO compras(numero, plan_id, fecha, estado, cerrada, total, moneda_id, uid, origen,
+                                        archivada, archivada_cambio)
+                    VALUES (?, ?, ?, 'cerrada', ?, ?, ?, ?, ?, ?, ?)
                     """, [valorInt(f["numero"]), try idPorUid("planes", uid(f, "plan_uid")), texto(f, "fecha"),
                          f["cerrada"] as? String, valorDouble(f["total"]) ?? 0,
-                         try idPorUid("monedas", uid(f, "moneda_uid")) ?? monedaPred, uid(f), texto(f, "origen")])
+                         try idPorUid("monedas", uid(f, "moneda_uid")) ?? monedaPred, uid(f), texto(f, "origen"),
+                         archivada, cambio])
                 sumar("compras")
             }
             for f in filas("compra_items") {
@@ -1136,6 +1167,7 @@ final class BaseLocal: Almacen, @unchecked Sendable {
             }
         }
         agregados["completados"] = completados
+        agregados["archivados"] = archivados
         agregados["total"] = agregados.values.reduce(0, +)
         return agregados
     }

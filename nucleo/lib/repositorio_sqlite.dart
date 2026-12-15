@@ -45,7 +45,7 @@ class Repositorio implements Almacen {
   final Database db;
   Repositorio._(this.db);
 
-  static const int versionEsquema = 6;
+  static const int versionEsquema = 7;
 
   /// Equipo donde se ingresan los datos nuevos: «mac», «iphone», «ipad», «android», «web»… («» = sin dato).
   @override
@@ -68,6 +68,7 @@ class Repositorio implements Almacen {
           await _migrarA4(db);
           await _migrarA5(db);
           await _migrarA6(db);
+          await _migrarA7(db);
         },
         onUpgrade: (db, anterior, nueva) async {
           if (anterior < 2) await _migrarA2(db);
@@ -75,6 +76,7 @@ class Repositorio implements Almacen {
           if (anterior < 4) await _migrarA4(db);
           if (anterior < 5) await _migrarA5(db);
           if (anterior < 6) await _migrarA6(db);
+          if (anterior < 7) await _migrarA7(db);
         },
       ),
     );
@@ -253,6 +255,12 @@ class Repositorio implements Almacen {
     }
   }
 
+  /// Versión 7 (v1.29.0): cuándo se archivó o desarchivó cada compra (UTC, con milisegundos), para sincronizarlo:
+  /// entre dos equipos gana el cambio más reciente.
+  static Future<void> _migrarA7(DatabaseExecutor db) async {
+    await _agregarColumna(db, 'compras', 'archivada_cambio', 'TEXT');
+  }
+
   /// Versión 6: compras archivadas (v1.24.0). Archivar solo las oculta del Historial; no se borra nada.
   static Future<void> _migrarA6(DatabaseExecutor db) async {
     await _agregarColumna(db, 'compras', 'archivada', 'INTEGER NOT NULL DEFAULT 0');
@@ -303,6 +311,9 @@ class Repositorio implements Almacen {
   }
 
   static String _ahora() => DateTime.now().toIso8601String();
+
+  /// Momento en UTC con milisegundos («2026-12-15T02:40:00.123Z»), igual que en Swift: se compara como texto.
+  static String _ahoraUtc() => '${DateTime.now().toUtc().toIso8601String().substring(0, 23)}Z';
 
   static String _limpio(String s, String que) {
     final t = s.trim();
@@ -714,10 +725,10 @@ class Repositorio implements Almacen {
   }
 
   /// Archiva (o desarchiva) una compra cerrada: el Historial la oculta (salvo «Ver archivadas»). No se borra nada.
-  /// Es de cada equipo: no viaja en la sincronización.
+  /// v1.29.0: se sincroniza; entre dos equipos gana el cambio más reciente (archivada_cambio).
   @override
   Future<void> archivarCompra(int compraId, bool archivada) async {
-    final n = await db.update('compras', {'archivada': archivada ? 1 : 0},
+    final n = await db.update('compras', {'archivada': archivada ? 1 : 0, 'archivada_cambio': _ahoraUtc()},
         where: "id = ? AND estado = 'cerrada'", whereArgs: [compraId]);
     if (n == 0) throw const ErrorZer('Solo se pueden archivar compras cerradas.');
   }
@@ -923,7 +934,7 @@ class Repositorio implements Almacen {
           LEFT JOIN tiendas ti ON ti.id = i.tienda_id ORDER BY i.id'''),
       'compras': await consulta('''
           SELECT c.uid, c.numero, pl.uid AS plan_uid, c.fecha, c.estado, c.cerrada, c.total, m.uid AS moneda_uid,
-                 c.origen
+                 c.origen, c.archivada, c.archivada_cambio
           FROM compras c LEFT JOIN planes pl ON pl.id = c.plan_id LEFT JOIN monedas m ON m.id = c.moneda_id
           WHERE c.estado = 'cerrada' ORDER BY c.id'''),
       'compra_items': await consulta('''
@@ -948,6 +959,7 @@ class Repositorio implements Almacen {
     // uid del otro equipo → id de esta base (los maestros pueden coincidir por nombre con otro uid).
     final mapa = {for (final t in tablasSincronizadas) t: <Object, int>{}};
     var completados = 0;
+    var archivados = 0; // v1.29.0: compras que cambiaron de archivada/desarchivada por un cambio más reciente
 
     await db.transaction((tx) async {
       Future<int?> idPorUid(String tabla, Object? uid) async {
@@ -1084,8 +1096,26 @@ class Repositorio implements Almacen {
       }
       final monedaPred = (await monedaPredeterminadaEn(tx))?.id;
       for (final f in filas('compras')) {
-        if (f['estado'] != 'cerrada' || await idPorUid('compras', f['uid']) != null) continue;
+        if (f['estado'] != 'cerrada') continue;
+        final archivada = f['archivada'] == true || f['archivada'] == 1 ? 1 : 0;
+        final cambio = f['archivada_cambio'] is String && (f['archivada_cambio'] as String).isNotEmpty
+            ? f['archivada_cambio'] as String
+            : null;
+        final ya = await idPorUid('compras', f['uid']);
+        if (ya != null) {
+          // v1.29.0: la compra ya está; solo se trae su archivada/desarchivada si ese cambio es más reciente.
+          if (cambio == null) continue;
+          final local = (await tx.rawQuery('SELECT archivada, archivada_cambio FROM compras WHERE id = ?', [ya])).first;
+          final cambioLocal = local['archivada_cambio'] as String?;
+          if (cambioLocal != null && cambio.compareTo(cambioLocal) <= 0) continue;
+          await tx.update('compras', {'archivada': archivada, 'archivada_cambio': cambio},
+              where: 'id = ?', whereArgs: [ya]);
+          if (((local['archivada'] as num?) ?? 0).toInt() != archivada) archivados++;
+          continue;
+        }
         await tx.insert('compras', {
+          'archivada': archivada,
+          'archivada_cambio': cambio,
           'numero': numero(f, 'numero'),
           'plan_id': await idPorUid('planes', f['plan_uid']),
           'fecha': texto(f, 'fecha'),
@@ -1124,7 +1154,8 @@ class Repositorio implements Almacen {
     return {
       ...agregados,
       'completados': completados,
-      'total': agregados.values.fold(0, (a, b) => a + b) + completados,
+      'archivados': archivados,
+      'total': agregados.values.fold(0, (a, b) => a + b) + completados + archivados,
     };
   }
 

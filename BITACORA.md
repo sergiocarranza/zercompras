@@ -2,6 +2,11 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.29.0 — 14 de diciembre de 2026
+- El estado «archivada» de las compras cerradas se sincroniza entre la Mac, el iPhone y el iPad. Si una compra se archivó en un equipo y se desarchivó en otro, gana el cambio más reciente.
+- Base de datos versión 7 (columna `archivada_cambio`: cuándo se archivó o desarchivó, en UTC). Las compras archivadas antes de esta versión no tienen fecha de cambio: se toman como más viejas que cualquier cambio nuevo.
+- Al sincronizar, si cambió el archivado de alguna compra, la pantalla se recarga como cuando llegan datos nuevos.
+
 ## 1.28.0 — 14 de diciembre de 2026
 - Íconos de las pestañas de abajo con color propio: Planear azul, Comprar verde, Historial blanco (con un contorno gris fino para que se vea sobre la barra clara) y Maestros naranja. Ahora también en la app nativa de iPhone/iPad.
 

@@ -45,8 +45,9 @@ Swift. Todo junto: `zsh ~/ClaudeRoot/zercompras/contrato/probar.sh`. Reglas para
 - Las categorías, tiendas, productos y monedas se reconocen por su nombre (código en las monedas): «Papas» creada en el
   iPhone y en la Mac es la misma. Lo demás se reconoce por un identificador propio de cada dato.
 - No se copian cambios ni borrados: si se edita un precio o se elimina algo en un equipo, el otro queda como estaba (y lo
-  eliminado puede volver en la próxima sincronización). Única excepción: un plan que ya se compró en otro equipo queda
-  «ejecutado» también acá.
+  eliminado puede volver en la próxima sincronización). Excepciones: un plan que ya se compró en otro equipo queda
+  «ejecutado» también acá, y una compra cerrada que se archivó o desarchivó viaja con ese estado (si cambió en los dos
+  equipos, gana el cambio más reciente; v1.29.0).
 - La moneda predeterminada de cada equipo no cambia. Cada compra conserva su número («Compra # 0003») y su ícono de
   equipo, así que dos compras de equipos distintos pueden tener el mismo número.
 
@@ -63,7 +64,7 @@ versión 3 del esquema (identificador y origen de cada dato, número de compra).
 | **Historial** | Encabezados de las compras cerradas y su detalle (comprados / no comprados, precio de cada uno). |
 | **Barras** | Arriba, en cada pestaña: el carrito y «ZerShopping - v<versión>» (en la Mac también en el título de la ventana). Abajo, la barra de pestañas siempre visible, también dentro del detalle de un plan, de una compra o de la lista de productos (volver a tocar la pestaña regresa a su pantalla principal). |
 | **Ventana (Mac)** | Abre de 600 × 750 (ancho × alto), centrada; `macos/Runner/MainFlutterWindow.swift`. |
-| **Archivar compras** | En Historial, cada compra cerrada se puede archivar (preguntando antes): deja de verse; el ícono de archivo de arriba las muestra y permite desarchivarlas. No se borra nada; es de cada equipo (no se sincroniza). |
+| **Archivar compras** | En Historial, cada compra cerrada se puede archivar (preguntando antes): deja de verse; el ícono de archivo de arriba las muestra y permite desarchivarlas. No se borra nada. Se sincroniza: si una compra se archiva o desarchiva en dos equipos, gana el cambio más reciente. |
 | **Acerca de** | Tocar el nombre «ZerShopping - v…» arriba a la izquierda abre una ventana con título, autor, versión y lenguaje; tocarla la cierra. |
 | **Bitácora** | Solo en la Mac: el ícono del libro junto al nombre abre la bitácora de cambios (`BITACORA.md`). |
 | **Agregar** | Siempre con el ícono **＋** (sin botones de texto). Cada grupo plegable (categoría o tienda) tiene además su propio ＋, que agrega en ese grupo sin abrirlo ni cerrarlo: producto en esa categoría (Maestros y lista de productos), producto del plan en esa tienda, producto no planeado en esa tienda. También: nuevo plan, producto del plan, producto no planeado, nuevo producto, categoría, unidad y cada pestaña de Maestros. |

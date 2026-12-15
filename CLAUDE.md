@@ -17,6 +17,8 @@ de datos, hacerlo en **todas** las partes (o anotar en el LEEME qué queda pendi
 `repositorio_sqlite.dart` y `BaseLocal.swift`). Toda tabla nueva necesita `uid` y `origen`, entrar en
 `tablasSincronizadas`, en `exportar` e `importar` (Dart y Swift) y casos en el contrato. Todo dato nuevo que se crea
 guarda `origen` (el equipo) y las pantallas lo muestran con `IconoOrigen`.
+Excepción (v1.29.0): el archivado de las compras cerradas (`archivada` + `archivada_cambio`, UTC con milisegundos)
+viaja en los dos sentidos y gana el cambio más reciente.
 
 **Contrato** (`contrato/`, ver su LEEME): la API (POST `/api/<método>`, mismos nombres de método y de argumentos,
 mismo JSON de salida) es la referencia común.
