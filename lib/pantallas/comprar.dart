@@ -427,6 +427,8 @@ class _PantallaComprarState extends State<PantallaComprar> {
           final k = g.id;
           final lista = g.items;
           final hechos = lista.where((i) => i.comprado).length;
+          // Subtotal de la tienda: lo ya comprado ahí (misma regla que el Total de abajo).
+          final subtotal = lista.where((i) => i.comprado).fold<double>(0, (s, i) => s + (i.precio ?? 0));
           final abierta = _tiendasAbiertas.contains(k);
           return [
             EncabezadoPlegable(
@@ -435,7 +437,7 @@ class _PantallaComprarState extends State<PantallaComprar> {
               alTocar: () => setState(() {
                 if (!_tiendasAbiertas.remove(k)) _tiendasAbiertas.add(k);
               }),
-              detalle: '$hechos de ${lista.length}',
+              detalle: '$hechos de ${lista.length} · ${montoConMoneda(subtotal, simbolo)}',
               tooltipAgregar: 'Agregar producto en ${g.nombre}',
               alAgregar: () => _agregarNoPlaneados(k == 0 ? null : k),
               extra: hechos == lista.length

@@ -1,4 +1,4 @@
 // La escribe zercompras/contrato/sincronizar.mjs desde zercompras/contrato/version.json: no editar a mano.
 enum Version {
-    static let numero = "1.21.0"
+    static let numero = "1.22.0"
 }

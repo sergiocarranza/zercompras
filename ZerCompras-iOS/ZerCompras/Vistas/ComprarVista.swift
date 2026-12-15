@@ -277,7 +277,9 @@ struct ComprarVista: View {
                                     }
                             }
                         } header: {
-                            EncabezadoPlegable(titulo: g.nombre, abierto: abierta, detalle: "\(hechos) de \(g.items.count)",
+                            EncabezadoPlegable(titulo: g.nombre, abierto: abierta,
+                                               // Subtotal de la tienda: lo ya comprado ahí (misma regla que el Total).
+                                               detalle: "\(hechos) de \(g.items.count) · \(montoConMoneda(g.items.filter(\.comprado).reduce(0) { $0 + ($1.precio ?? 0) }, c.monedaSimbolo))",
                                                completo: hechos == g.items.count,
                                                alTocar: {
                                                    if abierta { tiendasAbiertas.remove(g.id) } else { tiendasAbiertas.insert(g.id) }
