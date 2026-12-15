@@ -611,3 +611,42 @@ struct IconoArchivar: View {
         Image("Archivar").renderingMode(.original).resizable().interpolation(.high).frame(width: tamano, height: tamano)
     }
 }
+
+/// v1.27.0: los productos de un plan o de una compra, agrupados por tienda y numerados 1, 2, 3…, para mostrarlos
+/// desplegados debajo de su fila (Planear e Historial). Con [simbolo]: precios y subtotal de cada tienda.
+/// Gemelo: ProductosPorTienda en comunes.dart.
+struct ProductosPorTienda: View {
+    let items: [Item]
+    var simbolo: String? = nil
+
+    var body: some View {
+        let numeros = numerarPorTienda(items)
+        VStack(alignment: .leading, spacing: 2) {
+            ForEach(agruparPorTienda(items)) { g in
+                HStack(spacing: 6) {
+                    IconoTienda(tamano: 18)
+                    Text(g.nombre).font(.subheadline.weight(.semibold))
+                    Spacer()
+                    Text(([g.items.count == 1 ? "1 producto" : "\(g.items.count) productos"]
+                          + (simbolo.map { [montoConMoneda(g.items.reduce(0) { $0 + ($1.precio ?? 0) }, $0)] } ?? []))
+                            .joined(separator: " · "))
+                        .font(.caption.weight(.semibold))
+                }
+                .padding(.top, 8)
+                ForEach(g.items) { it in
+                    HStack(spacing: 6) {
+                        NumeroFila(numero: numeros[it.id])
+                        Text(([it.producto] + (it.descripcion.isEmpty ? [] : [it.descripcion])).joined(separator: " · "))
+                            .font(.subheadline)
+                        Spacer()
+                        Text(cantidadConUnidad(it.cantidad, it.unidad)).font(.caption).foregroundStyle(.secondary)
+                        if let simbolo {
+                            Text(it.precio.map { montoConMoneda($0, simbolo) } ?? "—")
+                                .font(.subheadline).frame(minWidth: 72, alignment: .trailing)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

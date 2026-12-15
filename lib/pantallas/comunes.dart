@@ -903,3 +903,64 @@ class IconoArchivar extends StatelessWidget {
   Widget build(BuildContext context) =>
       Image.asset('assets/iconos/archivar.png', width: tamano, height: tamano, filterQuality: FilterQuality.medium);
 }
+
+/// v1.27.0: los productos de un plan o de una compra, agrupados por tienda y numerados 1, 2, 3…, para mostrarlos
+/// desplegados debajo de su fila (Planear y Historial). [simbolo] ≠ null: muestra precios y el subtotal de cada
+/// tienda. Gemelo: ProductosPorTienda en Comunes.swift.
+class ProductosPorTienda extends StatelessWidget {
+  final List<Item> items;
+  final String? simbolo;
+  const ProductosPorTienda({super.key, required this.items, this.simbolo});
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final numeros = numerarPorTienda(items);
+    final chico = tema.textTheme.bodySmall;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final g in agruparPorTienda(items)) ...[
+          Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 2),
+            child: Row(children: [
+              const IconoTienda(tamano: 18),
+              const SizedBox(width: 6),
+              Expanded(child: Text(g.nombre, style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600))),
+              Text(
+                [
+                  g.items.length == 1 ? '1 producto' : '${g.items.length} productos',
+                  if (simbolo != null) montoConMoneda(g.items.fold<double>(0, (s, i) => s + (i.precio ?? 0)), simbolo!),
+                ].join(' · '),
+                style: chico?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ]),
+          ),
+          for (final it in g.items)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 1),
+              child: Row(children: [
+                NumeroFila(numeros[it.id]),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    [it.producto, if (it.descripcion.isNotEmpty) it.descripcion].join(' · '),
+                    style: tema.textTheme.bodyMedium,
+                  ),
+                ),
+                Text(cantidadConUnidad(it.cantidad, it.unidad), style: chico),
+                if (simbolo != null) ...[
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    width: 84,
+                    child: Text(it.precio == null ? '—' : montoConMoneda(it.precio!, simbolo!),
+                        textAlign: TextAlign.right, style: tema.textTheme.bodyMedium),
+                  ),
+                ],
+              ]),
+            ),
+        ],
+      ],
+    );
+  }
+}

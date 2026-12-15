@@ -2,6 +2,11 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.27.0 — 14 de diciembre de 2026
+- La app se llama ZerShopping en todos lados: en la Mac, el archivo es ZerShopping.app y el menú dice «Acerca de / Ocultar / Salir de ZerShopping»; en la app Flutter de iPhone, también su nombre interno. Identificadores y datos no cambian.
+- Historial: sin flecha a la derecha (queda solo el ícono de archivar). Tocar una compra despliega ahí mismo sus productos agrupados por tienda, numerados, con precio y subtotal de cada tienda (y los no comprados aparte); otro toque la repliega.
+- Planear: igual, tocar un plan despliega sus productos por tienda, numerados, con su cantidad; «Editar plan» (debajo, en el menú ⋮ o deslizando en iPhone/iPad) lo abre para cambiarlo.
+
 ## 1.26.0 — 14 de diciembre de 2026
 - Archivar: ícono nuevo (tres carpetas archivadoras) como botón directo en cada compra del Historial, en lugar del menú «⋮»; sigue preguntando antes. En una compra archivada, el mismo botón la desarchiva. El botón «Ver archivadas» de arriba también lleva este ícono, con la cantidad, y en iPhone queda visible en la barra (ya no dentro del menú «···»).
 

@@ -19,6 +19,22 @@ class PantallaHistorial extends StatefulWidget {
 class _PantallaHistorialState extends State<PantallaHistorial> {
   List<Compra>? _compras;
   bool _verArchivadas = false;
+  /// v1.27.0: compras desplegadas (tocar la fila) y sus productos ya leídos.
+  final Set<int> _abiertas = {};
+  final Map<int, List<Item>> _productos = {};
+
+  Future<void> _alternar(Compra c) async {
+    if (_abiertas.remove(c.id)) {
+      setState(() {});
+      return;
+    }
+    final items = _productos[c.id] ?? await repo.itemsCompra(c.id);
+    if (!mounted) return;
+    setState(() {
+      _productos[c.id] = items;
+      _abiertas.add(c.id);
+    });
+  }
 
   @override
   void initState() {
@@ -28,6 +44,10 @@ class _PantallaHistorialState extends State<PantallaHistorial> {
 
   Future<void> _cargar() async {
     final cs = await repo.comprasCerradas();
+    _productos.clear();
+    for (final id in _abiertas) {
+      _productos[id] = await repo.itemsCompra(id);
+    }
     if (mounted) setState(() => _compras = cs);
   }
 
@@ -102,6 +122,9 @@ class _PantallaHistorialState extends State<PantallaHistorial> {
                       for (final c in compras)
                         _EncabezadoCompra(
                           compra: c,
+                          abierta: _abiertas.contains(c.id),
+                          productos: _productos[c.id],
+                          alTocar: () => _alternar(c),
                           alArchivar: c.archivada ? () => _desarchivar(c) : () => _archivar(c),
                         ),
                     ],
@@ -113,9 +136,19 @@ class _PantallaHistorialState extends State<PantallaHistorial> {
 
 class _EncabezadoCompra extends StatelessWidget {
   final Compra compra;
+  /// v1.27.0: tocar la fila despliega sus productos (por tienda, con subtotal); ya no abre otra pantalla.
+  final bool abierta;
+  final List<Item>? productos;
+  final VoidCallback alTocar;
   /// Archivar (pregunta antes) o, si ya está archivada, desarchivar.
   final VoidCallback alArchivar;
-  const _EncabezadoCompra({required this.compra, required this.alArchivar});
+  const _EncabezadoCompra({
+    required this.compra,
+    required this.abierta,
+    required this.productos,
+    required this.alTocar,
+    required this.alArchivar,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -125,11 +158,11 @@ class _EncabezadoCompra extends StatelessWidget {
       color: compra.archivada ? tema.colorScheme.surfaceContainerHighest : null,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => Navigator.push(
-            context, MaterialPageRoute(builder: (_) => DetalleCompra(compraId: compra.id))),
+        onTap: alTocar,
         child: Padding(
           padding: const EdgeInsets.all(14),
-          child: Row(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(
             children: [
               Expanded(
                 child: Column(
@@ -170,6 +203,18 @@ class _EncabezadoCompra extends StatelessWidget {
               ),
             ],
           ),
+          if (abierta && productos != null) ...[
+            const Divider(height: 16),
+            if (productos!.any((i) => i.comprado))
+              ProductosPorTienda(items: productos!.where((i) => i.comprado).toList(), simbolo: compra.monedaSimbolo),
+            if (productos!.any((i) => !i.comprado)) ...[
+              const SizedBox(height: 10),
+              Text('No comprados (${productos!.where((i) => !i.comprado).length})',
+                  style: tema.textTheme.labelLarge?.copyWith(color: tema.colorScheme.outline)),
+              ProductosPorTienda(items: productos!.where((i) => !i.comprado).toList()),
+            ],
+          ],
+          ]),
         ),
       ),
     );

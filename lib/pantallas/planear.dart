@@ -19,6 +19,22 @@ class PantallaPlanear extends StatefulWidget {
 
 class _PantallaPlanearState extends State<PantallaPlanear> {
   List<Plan>? _planes;
+  /// v1.27.0: planes desplegados (tocar la fila) y sus productos ya leídos.
+  final Set<int> _abiertos = {};
+  final Map<int, List<Item>> _itemsDe = {};
+
+  Future<void> _alternar(Plan p) async {
+    if (_abiertos.remove(p.id)) {
+      setState(() {});
+      return;
+    }
+    final items = _itemsDe[p.id] ?? await repo.itemsPlan(p.id);
+    if (!mounted) return;
+    setState(() {
+      _itemsDe[p.id] = items;
+      _abiertos.add(p.id);
+    });
+  }
 
   @override
   void initState() {
@@ -28,6 +44,10 @@ class _PantallaPlanearState extends State<PantallaPlanear> {
 
   Future<void> _cargar() async {
     final ps = await repo.planesActivos();
+    _itemsDe.clear();
+    for (final id in _abiertos) {
+      _itemsDe[id] = await repo.itemsPlan(id);
+    }
     if (mounted) setState(() => _planes = ps);
   }
 
@@ -83,22 +103,57 @@ class _PantallaPlanearState extends State<PantallaPlanear> {
                     separatorBuilder: (_, __) => const Divider(height: 1),
                     itemBuilder: (_, i) {
                       final p = planes[i];
-                      return ListTile(
-                        leading: CircleAvatar(child: Text('${p.cantidadItems}')),
-                        title: Row(children: [
-                          Flexible(child: Text(p.nombre)),
-                          const SizedBox(width: 6),
-                          IconoOrigen(p.origen),
-                        ]),
-                        subtitle: Text('Creado: ${fecha(p.creado)} · ${p.cantidadItems} producto(s)'),
-                        onTap: () => _abrir(p.id),
-                        trailing: PopupMenuButton<String>(
-                          onSelected: (v) => v == 'renombrar' ? _renombrar(p) : _eliminar(p),
-                          itemBuilder: (_) => const [
-                            PopupMenuItem(value: 'renombrar', child: Text('Renombrar')),
-                            PopupMenuItem(value: 'eliminar', child: Text('Eliminar')),
-                          ],
-                        ),
+                      final abierto = _abiertos.contains(p.id);
+                      final items = _itemsDe[p.id];
+                      // v1.27.0: tocar la fila despliega sus productos (por tienda, numerados); «Editar plan» lo abre.
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ListTile(
+                            leading: CircleAvatar(child: Text('${p.cantidadItems}')),
+                            title: Row(children: [
+                              Flexible(child: Text(p.nombre)),
+                              const SizedBox(width: 6),
+                              IconoOrigen(p.origen),
+                            ]),
+                            subtitle: Text('Creado: ${fecha(p.creado)} · ${p.cantidadItems} producto(s)'),
+                            onTap: () => _alternar(p),
+                            trailing: PopupMenuButton<String>(
+                              onSelected: (v) => switch (v) {
+                                'editar' => _abrir(p.id),
+                                'renombrar' => _renombrar(p),
+                                _ => _eliminar(p),
+                              },
+                              itemBuilder: (_) => const [
+                                PopupMenuItem(value: 'editar', child: Text('Editar plan')),
+                                PopupMenuItem(value: 'renombrar', child: Text('Renombrar')),
+                                PopupMenuItem(value: 'eliminar', child: Text('Eliminar')),
+                              ],
+                            ),
+                          ),
+                          if (abierto && items != null)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(20, 0, 16, 12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (items.isEmpty)
+                                    Text('El plan está vacío.', style: Theme.of(context).textTheme.bodySmall)
+                                  else
+                                    ProductosPorTienda(items: items),
+                                  const SizedBox(height: 8),
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: FilledButton.tonalIcon(
+                                      onPressed: () => _abrir(p.id),
+                                      icon: const Icon(Icons.edit_note, color: ColoresIcono.planear),
+                                      label: const Text('Editar plan'),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
                       );
                     },
                   ),

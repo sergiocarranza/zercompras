@@ -9,9 +9,27 @@ struct HistorialVista: View {
     @State private var todas: [Compra]?
     @State private var verArchivadas = false
     @State private var aArchivar: Compra?
+    /// v1.27.0: compras desplegadas (tocar la fila) y sus productos ya leídos.
+    @State private var abiertas: Set<Int> = []
+    @State private var productos: [Int: [Item]] = [:]
+
+    private func alternar(_ c: Compra) {
+        if abiertas.contains(c.id) { abiertas.remove(c.id); return }
+        Task {
+            if productos[c.id] == nil {
+                await avisos.intentar { productos[c.id] = try await conexion.repo.itemsCompra(compraId: c.id) }
+            }
+            abiertas.insert(c.id)
+        }
+    }
 
     private func cargar() async {
-        await avisos.intentar { todas = try await conexion.repo.comprasCerradas() }
+        await avisos.intentar {
+            todas = try await conexion.repo.comprasCerradas()
+            var leidos: [Int: [Item]] = [:]
+            for id in abiertas { leidos[id] = try await conexion.repo.itemsCompra(compraId: id) }
+            productos = leidos
+        }
     }
 
     private var compras: [Compra]? { todas?.filter { verArchivadas || !$0.archivada } }
@@ -50,9 +68,23 @@ struct HistorialVista: View {
                         List {
                             Section {
                                 ForEach(compras) { c in
-                                    NavigationLink(value: c.id) {
+                                    // v1.27.0: sin flecha; tocar la fila despliega sus productos por tienda, con subtotal.
+                                    VStack(alignment: .leading, spacing: 4) {
                                         EncabezadoCompra(compra: c) { if c.archivada { archivar(c, false) } else { aArchivar = c } }
+                                        if abiertas.contains(c.id), let items = productos[c.id] {
+                                            Divider()
+                                            let comprados = items.filter(\.comprado)
+                                            let noComprados = items.filter { !$0.comprado }
+                                            if !comprados.isEmpty { ProductosPorTienda(items: comprados, simbolo: c.monedaSimbolo) }
+                                            if !noComprados.isEmpty {
+                                                Text("No comprados (\(noComprados.count))").font(.caption.weight(.semibold))
+                                                    .foregroundStyle(.secondary).padding(.top, 8)
+                                                ProductosPorTienda(items: noComprados)
+                                            }
+                                        }
                                     }
+                                    .contentShape(Rectangle())
+                                    .onTapGesture { alternar(c) }
                                         .listRowBackground(c.archivada ? Color(.secondarySystemBackground) : nil)
                                         .swipeActions(edge: .trailing) {
                                             if c.archivada {
@@ -109,7 +141,6 @@ struct HistorialVista: View {
             } message: { _ in
                 Text("Deja de verse en el Historial. No se borra nada: se puede ver y desarchivar con «Ver archivadas».")
             }
-            .navigationDestination(for: Int.self) { id in DetalleCompra(compraId: id) }
             .task { await cargar() }
         }
     }

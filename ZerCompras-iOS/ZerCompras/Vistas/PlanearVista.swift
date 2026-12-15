@@ -10,9 +10,27 @@ struct PlanearVista: View {
     @State private var renombrando: Plan?
     @State private var aEliminar: Plan?
     @State private var ruta: [Int] = []
+    /// v1.27.0: planes desplegados (tocar la fila) y sus productos ya leídos.
+    @State private var abiertos: Set<Int> = []
+    @State private var itemsDe: [Int: [Item]] = [:]
+
+    private func alternar(_ p: Plan) {
+        if abiertos.contains(p.id) { abiertos.remove(p.id); return }
+        Task {
+            if itemsDe[p.id] == nil {
+                await avisos.intentar { itemsDe[p.id] = try await conexion.repo.itemsPlan(planId: p.id) }
+            }
+            abiertos.insert(p.id)
+        }
+    }
 
     private func cargar() async {
-        await avisos.intentar { planes = try await conexion.repo.planesActivos() }
+        await avisos.intentar {
+            planes = try await conexion.repo.planesActivos()
+            var leidos: [Int: [Item]] = [:]
+            for id in abiertos { leidos[id] = try await conexion.repo.itemsPlan(planId: id) }
+            itemsDe = leidos
+        }
     }
 
     private func nuevo() {
@@ -30,7 +48,9 @@ struct PlanearVista: View {
                               boton: "Nuevo plan", accion: nuevo)
                     } else {
                         List(planes) { p in
-                            NavigationLink(value: p.id) {
+                            // v1.27.0: sin flecha; tocar la fila despliega sus productos (por tienda, numerados).
+                            // «Editar plan» (abajo, o deslizando) abre el plan para cambiarlo.
+                            VStack(alignment: .leading, spacing: 4) {
                                 HStack {
                                     Text("\(p.cantidadItems)").font(.headline).frame(width: 34, height: 34)
                                         .background(Color.accentColor.opacity(0.15), in: Circle())
@@ -39,10 +59,29 @@ struct PlanearVista: View {
                                         Text("Creado: \(fecha(p.creado)) · \(p.cantidadItems) producto(s)")
                                             .font(.caption).foregroundStyle(.secondary)
                                     }
+                                    Spacer()
+                                }
+                                if abiertos.contains(p.id), let items = itemsDe[p.id] {
+                                    Divider()
+                                    if items.isEmpty {
+                                        Text("El plan está vacío.").font(.caption).foregroundStyle(.secondary)
+                                    } else {
+                                        ProductosPorTienda(items: items)
+                                    }
+                                    Button { ruta.append(p.id) } label: {
+                                        Label("Editar plan", systemImage: "square.and.pencil")
+                                    }
+                                    .buttonStyle(.bordered)
+                                    .tint(ColorIcono.planear)
+                                    .padding(.top, 6)
                                 }
                             }
+                            .contentShape(Rectangle())
+                            .onTapGesture { alternar(p) }
                             .swipeActions {
                                 Button(role: .destructive) { aEliminar = p } label: { Label("Eliminar", systemImage: "trash") }
+                                Button { ruta.append(p.id) } label: { Label("Editar", systemImage: "square.and.pencil") }
+                                    .tint(ColorIcono.planear)
                                 Button { nombre = p.nombre; renombrando = p } label: { Label("Renombrar", systemImage: "pencil") }
                                     .tint(.orange)
                             }
