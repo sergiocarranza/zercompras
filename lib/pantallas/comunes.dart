@@ -906,14 +906,24 @@ class IconoArchivar extends StatelessWidget {
 
 /// v1.27.0: los productos de un plan o de una compra, agrupados por tienda y numerados 1, 2, 3…, para mostrarlos
 /// desplegados debajo de su fila (Planear y Historial). [simbolo] ≠ null: muestra precios y el subtotal de cada
-/// tienda. Gemelo: ProductosPorTienda en Comunes.swift.
-class ProductosPorTienda extends StatelessWidget {
+/// tienda. v1.30.0: se ven solo las tiendas; los productos de cada una aparecen al tocarla.
+/// Gemelo: ProductosPorTienda en Comunes.swift.
+class ProductosPorTienda extends StatefulWidget {
   final List<Item> items;
   final String? simbolo;
   const ProductosPorTienda({super.key, required this.items, this.simbolo});
 
   @override
+  State<ProductosPorTienda> createState() => _ProductosPorTiendaState();
+}
+
+class _ProductosPorTiendaState extends State<ProductosPorTienda> {
+  final Set<int> _abiertas = {};
+
+  @override
   Widget build(BuildContext context) {
+    final items = widget.items;
+    final simbolo = widget.simbolo;
     final tema = Theme.of(context);
     final numeros = numerarPorTienda(items);
     final chico = tema.textTheme.bodySmall;
@@ -921,21 +931,30 @@ class ProductosPorTienda extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final g in agruparPorTienda(items)) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 2),
+          InkWell(
+            borderRadius: BorderRadius.circular(6),
+            onTap: () => setState(() {
+              if (!_abiertas.remove(g.id)) _abiertas.add(g.id);
+            }),
+            child: Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 6),
             child: Row(children: [
+              Icon(_abiertas.contains(g.id) ? Icons.expand_more : Icons.chevron_right, size: 18, color: ColoresIcono.ver),
+              const SizedBox(width: 2),
               const IconoTienda(tamano: 18),
               const SizedBox(width: 6),
               Expanded(child: Text(g.nombre, style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600))),
               Text(
                 [
                   g.items.length == 1 ? '1 producto' : '${g.items.length} productos',
-                  if (simbolo != null) montoConMoneda(g.items.fold<double>(0, (s, i) => s + (i.precio ?? 0)), simbolo!),
+                  if (simbolo != null) montoConMoneda(g.items.fold<double>(0, (s, i) => s + (i.precio ?? 0)), simbolo),
                 ].join(' · '),
                 style: chico?.copyWith(fontWeight: FontWeight.w600),
               ),
             ]),
           ),
+          ),
+          if (_abiertas.contains(g.id))
           for (final it in g.items)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 1),
@@ -953,7 +972,7 @@ class ProductosPorTienda extends StatelessWidget {
                   const SizedBox(width: 10),
                   SizedBox(
                     width: 84,
-                    child: Text(it.precio == null ? '—' : montoConMoneda(it.precio!, simbolo!),
+                    child: Text(it.precio == null ? '—' : montoConMoneda(it.precio!, simbolo),
                         textAlign: TextAlign.right, style: tema.textTheme.bodyMedium),
                   ),
                 ],

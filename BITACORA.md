@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.30.0 — 15 de diciembre de 2026
+- Planear e Historial: al desplegar un plan o una compra se ven solo sus tiendas (con cantidad y subtotal); los productos de cada tienda aparecen recién al tocar la tienda, y otro toque los repliega.
+
 ## 1.29.0 — 14 de diciembre de 2026
 - El estado «archivada» de las compras cerradas se sincroniza entre la Mac, el iPhone y el iPad. Si una compra se archivó en un equipo y se desarchivó en otro, gana el cambio más reciente.
 - Base de datos versión 7 (columna `archivada_cambio`: cuándo se archivó o desarchivó, en UTC). Las compras archivadas antes de esta versión no tienen fecha de cambio: se toman como más viejas que cualquier cambio nuevo.

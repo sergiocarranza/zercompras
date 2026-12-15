@@ -618,12 +618,17 @@ struct IconoArchivar: View {
 struct ProductosPorTienda: View {
     let items: [Item]
     var simbolo: String? = nil
+    /// v1.30.0: se ven solo las tiendas; los productos de cada una aparecen al tocarla.
+    @State private var abiertas: Set<Int> = []
 
     var body: some View {
         let numeros = numerarPorTienda(items)
         VStack(alignment: .leading, spacing: 2) {
             ForEach(agruparPorTienda(items)) { g in
+                let abierta = abiertas.contains(g.id)
                 HStack(spacing: 6) {
+                    Image(systemName: "chevron.right").font(.caption2.weight(.bold)).foregroundStyle(ColorIcono.ver)
+                        .rotationEffect(.degrees(abierta ? 90 : 0))
                     IconoTienda(tamano: 18)
                     Text(g.nombre).font(.subheadline.weight(.semibold))
                     Spacer()
@@ -632,7 +637,12 @@ struct ProductosPorTienda: View {
                             .joined(separator: " · "))
                         .font(.caption.weight(.semibold))
                 }
-                .padding(.top, 8)
+                .padding(.top, 8).padding(.bottom, 4)
+                .contentShape(Rectangle())
+                .highPriorityGesture(TapGesture().onEnded {
+                    if abierta { abiertas.remove(g.id) } else { abiertas.insert(g.id) }
+                })
+                if abierta {
                 ForEach(g.items) { it in
                     HStack(spacing: 6) {
                         NumeroFila(numero: numeros[it.id])
@@ -646,6 +656,7 @@ struct ProductosPorTienda: View {
                         }
                     }
                 }
+            }
             }
         }
     }
