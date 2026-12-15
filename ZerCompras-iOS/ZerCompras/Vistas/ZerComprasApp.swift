@@ -105,16 +105,16 @@ struct Pestanas: View {
         TabView {
             PlanearVista().id(conexion.generacion)
                 .environment(\.horizontalSizeClass, clase)
-                .tabItem { Label("Planear", systemImage: "square.and.pencil") }
+                .tabItem { Label { Text("Planear") } icon: { iconoPestana("square.and.pencil", .systemBlue) } }
             ComprarVista().id(conexion.generacion)
                 .environment(\.horizontalSizeClass, clase)
-                .tabItem { Label("Comprar", systemImage: "cart") }
+                .tabItem { Label { Text("Comprar") } icon: { iconoPestana("cart", .systemGreen) } }
             HistorialVista().id(conexion.generacion)
                 .environment(\.horizontalSizeClass, clase)
-                .tabItem { Label("Historial", systemImage: "list.bullet.rectangle") }
+                .tabItem { Label { Text("Historial") } icon: { iconoPestana("list.bullet.rectangle", .white, contorno: true) } }
             MaestrosVista().id(conexion.generacion)
                 .environment(\.horizontalSizeClass, clase)
-                .tabItem { Label("Maestros", systemImage: "shippingbox") }
+                .tabItem { Label { Text("Maestros") } icon: { iconoPestana("shippingbox", .systemOrange) } }
         }
         .environment(\.horizontalSizeClass, .compact)
     }

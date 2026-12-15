@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.28.0 — 14 de diciembre de 2026
+- Íconos de las pestañas de abajo con color propio: Planear azul, Comprar verde, Historial blanco (con un contorno gris fino para que se vea sobre la barra clara) y Maestros naranja. Ahora también en la app nativa de iPhone/iPad.
+
 ## 1.27.0 — 14 de diciembre de 2026
 - La app se llama ZerShopping en todos lados: en la Mac, el archivo es ZerShopping.app y el menú dice «Acerca de / Ocultar / Salir de ZerShopping»; en la app Flutter de iPhone, también su nombre interno. Identificadores y datos no cambian.
 - Historial: sin flecha a la derecha (queda solo el ícono de archivar). Tocar una compra despliega ahí mismo sus productos agrupados por tienda, numerados, con precio y subtotal de cada tienda (y los no comprados aparte); otro toque la repliega.

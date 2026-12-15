@@ -123,6 +123,12 @@ class _ArranqueState extends State<Arranque> {
   }
 }
 
+/// Contorno gris fino del ícono blanco de Historial (v1.28.0).
+const _contorno = [
+  Shadow(color: Color(0xAA000000), blurRadius: 1.2),
+  Shadow(color: Color(0x66000000), blurRadius: 2.5),
+];
+
 class Inicio extends StatefulWidget {
   const Inicio({super.key});
 
@@ -199,9 +205,10 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
         onDestinationSelected: _ir,
         destinations: const [
           NavigationDestination(icon: Icon(Icons.edit_note_outlined, color: ColoresIcono.planear), selectedIcon: Icon(Icons.edit_note, color: ColoresIcono.planear), label: 'Planear'),
-          NavigationDestination(icon: Icon(Icons.shopping_cart_outlined, color: ColoresIcono.producto), selectedIcon: Icon(Icons.shopping_cart, color: ColoresIcono.producto), label: 'Comprar'),
-          NavigationDestination(icon: Icon(Icons.receipt_long_outlined, color: ColoresIcono.recibo), selectedIcon: Icon(Icons.receipt_long, color: ColoresIcono.recibo), label: 'Historial'),
-          NavigationDestination(icon: Icon(Icons.inventory_2_outlined, color: ColoresIcono.producto), selectedIcon: Icon(Icons.inventory_2, color: ColoresIcono.producto), label: 'Maestros'),
+          NavigationDestination(icon: Icon(Icons.shopping_cart_outlined, color: ColoresIcono.pestanaComprar), selectedIcon: Icon(Icons.shopping_cart, color: ColoresIcono.pestanaComprar), label: 'Comprar'),
+          // Blanco con un contorno gris fino, para que también se vea sobre la barra clara.
+          NavigationDestination(icon: Icon(Icons.receipt_long_outlined, color: ColoresIcono.pestanaHistorial, shadows: _contorno), selectedIcon: Icon(Icons.receipt_long, color: ColoresIcono.pestanaHistorial, shadows: _contorno), label: 'Historial'),
+          NavigationDestination(icon: Icon(Icons.inventory_2_outlined, color: ColoresIcono.pestanaMaestros), selectedIcon: Icon(Icons.inventory_2, color: ColoresIcono.pestanaMaestros), label: 'Maestros'),
         ],
       ),
     );

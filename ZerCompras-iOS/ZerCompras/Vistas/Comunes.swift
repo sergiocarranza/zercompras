@@ -12,7 +12,7 @@ enum ColorIcono {
     static let unidad = Color(red: 0.000, green: 0.514, blue: 0.561)   // unidades (verde azulado)
     static let moneda = Color(red: 0.976, green: 0.659, blue: 0.145)   // monedas (ámbar)
     static let producto = Color(red: 0.263, green: 0.627, blue: 0.278)   // productos, carrito (verde claro)
-    static let planear = Color(red: 0.961, green: 0.486, blue: 0.000)   // pestaña Planear (naranja)
+    static let planear = Color(red: 0.118, green: 0.533, blue: 0.898)   // pestaña Planear (azul; v1.28.0)
     static let nota = Color(red: 0.224, green: 0.286, blue: 0.671)   // planes, descripciones (índigo)
     static let recibo = Color(red: 0.427, green: 0.298, blue: 0.255)   // historial (marrón)
     static let mover = Color(red: 0.557, green: 0.141, blue: 0.667)   // cambiar de tienda (violeta)
@@ -649,4 +649,20 @@ struct ProductosPorTienda: View {
             }
         }
     }
+}
+
+/// v1.28.0: ícono de pestaña con su propio color (la barra de pestañas de iOS los pinta a todos igual si no se
+/// entrega la imagen ya coloreada). [contorno]: borde gris fino, para el blanco de Historial sobre la barra clara.
+func iconoPestana(_ simbolo: String, _ color: UIColor, contorno: Bool = false) -> Image {
+    let conf = UIImage.SymbolConfiguration(pointSize: 20, weight: .regular)
+    guard let base = UIImage(systemName: simbolo, withConfiguration: conf) else { return Image(systemName: simbolo) }
+    let frente = base.withTintColor(color, renderingMode: .alwaysOriginal)
+    guard contorno else { return Image(uiImage: frente) }
+    let borde = base.withTintColor(.systemGray, renderingMode: .alwaysOriginal)
+    let tam = CGSize(width: base.size.width + 2, height: base.size.height + 2)
+    let img = UIGraphicsImageRenderer(size: tam).image { _ in
+        for (dx, dy) in [(0.0, 1.0), (2.0, 1.0), (1.0, 0.0), (1.0, 2.0)] { borde.draw(at: CGPoint(x: dx, y: dy)) }
+        frente.draw(at: CGPoint(x: 1, y: 1))
+    }
+    return Image(uiImage: img.withRenderingMode(.alwaysOriginal))
 }
