@@ -74,6 +74,7 @@ func ejecutar(_ x: Almacen, _ metodo: String, _ a: [String: Any]) async throws -
         try await x.cambiarFechaCompra(compraId: p.i("compraId"), fecha: f)
     case "cambiarMonedaCompra": try await x.cambiarMonedaCompra(compraId: p.i("compraId"), monedaId: p.i("monedaId"))
     case "cancelarCompra": try await x.cancelarCompra(compraId: p.i("compraId"))
+    case "archivarCompra": try await x.archivarCompra(compraId: p.i("compraId"), archivada: p.b("archivada"))
     case "itemsCompra": return try await x.itemsCompra(compraId: p.i("compraId")).map(\.fila)
     case "agregarACompra": return try await x.agregarACompra(compraId: p.i("compraId"), productoIds: p.lista("productoIds"))
     case "marcarComprado": try await x.marcarComprado(itemId: p.i("itemId"), comprado: p.b("comprado"))

@@ -63,6 +63,7 @@ versión 3 del esquema (identificador y origen de cada dato, número de compra).
 | **Historial** | Encabezados de las compras cerradas y su detalle (comprados / no comprados, precio de cada uno). |
 | **Barras** | Arriba, en cada pestaña: el carrito y «ZerShopping - v<versión>» (en la Mac también en el título de la ventana). Abajo, la barra de pestañas siempre visible, también dentro del detalle de un plan, de una compra o de la lista de productos (volver a tocar la pestaña regresa a su pantalla principal). |
 | **Ventana (Mac)** | Abre de 600 × 750 (ancho × alto), centrada; `macos/Runner/MainFlutterWindow.swift`. |
+| **Archivar compras** | En Historial, cada compra cerrada se puede archivar (preguntando antes): deja de verse; el ícono de archivo de arriba las muestra y permite desarchivarlas. No se borra nada; es de cada equipo (no se sincroniza). |
 | **Acerca de** | Tocar el nombre «ZerShopping - v…» arriba a la izquierda abre una ventana con título, autor, versión y lenguaje; tocarla la cierra. |
 | **Bitácora** | Solo en la Mac: el ícono del libro junto al nombre abre la bitácora de cambios (`BITACORA.md`). |
 | **Agregar** | Siempre con el ícono **＋** (sin botones de texto). Cada grupo plegable (categoría o tienda) tiene además su propio ＋, que agrega en ese grupo sin abrirlo ni cerrarlo: producto en esa categoría (Maestros y lista de productos), producto del plan en esa tienda, producto no planeado en esa tienda. También: nuevo plan, producto del plan, producto no planeado, nuevo producto, categoría, unidad y cada pestaña de Maestros. |

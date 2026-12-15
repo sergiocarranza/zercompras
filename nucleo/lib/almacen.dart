@@ -4,7 +4,7 @@
 import 'modelos.dart';
 
 /// Versión de ZerShopping (app, servidor y API).
-const String versionZer = '1.23.0';
+const String versionZer = '1.24.0';
 
 /// Error con mensaje para mostrar al usuario.
 class ErrorZer implements Exception {
@@ -77,6 +77,7 @@ abstract interface class Almacen {
   Future<void> cambiarFechaCompra(int compraId, DateTime nueva);
   Future<void> cambiarMonedaCompra(int compraId, int monedaId);
   Future<void> cancelarCompra(int compraId);
+  Future<void> archivarCompra(int compraId, bool archivada);
   Future<List<Item>> itemsCompra(int compraId);
   Future<int> agregarACompra(int compraId, Iterable<int> productoIds);
   Future<void> marcarComprado(int itemId, bool comprado);

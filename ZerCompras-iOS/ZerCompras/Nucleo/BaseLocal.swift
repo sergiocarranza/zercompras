@@ -120,7 +120,7 @@ let unidadesIniciales: [(String, String)] = [("Kilo", "Kg"), ("Gramos", "g"), ("
                                              ("Bolsa", "Bag")]
 
 final class BaseLocal: Almacen, @unchecked Sendable {
-    static let versionEsquema = 5
+    static let versionEsquema = 6
 
     /// Equipo donde se ingresan los datos nuevos: «mac», «iphone», «ipad»… («» = sin dato).
     var origen = ""
@@ -201,6 +201,7 @@ final class BaseLocal: Almacen, @unchecked Sendable {
             if version < 3 { try migrarA3() }
             if version < 4 { try migrarA4() }
             if version < 5 { try migrarA5() }
+            if version < 6 { try migrarA6() }
             try db.ejecutar("PRAGMA user_version = \(BaseLocal.versionEsquema)")
         }
     }
@@ -323,6 +324,11 @@ final class BaseLocal: Almacen, @unchecked Sendable {
 
     /// Versión 5: maestro de unidades. La unidad de cada producto se guarda como su abreviatura; las que ya
     /// estaban en uso y no son de las iniciales se agregan al maestro.
+    /// Versión 6: compras archivadas (v1.24.0). Archivar solo las oculta del Historial; no se borra nada.
+    private func migrarA6() throws {
+        try agregarColumna("compras", "archivada", "INTEGER NOT NULL DEFAULT 0")
+    }
+
     private func migrarA5() throws {
         try db.ejecutar("""
             CREATE TABLE IF NOT EXISTS unidades(
@@ -770,7 +776,7 @@ final class BaseLocal: Almacen, @unchecked Sendable {
 
     private static let sqlCompras = """
         SELECT c.id, c.numero, c.plan_id, pl.nombre AS plan_nombre, c.fecha, c.estado, c.cerrada, c.total, c.origen,
-               c.moneda_id, m.simbolo AS moneda_simbolo, m.codigo AS moneda_codigo,
+               c.archivada, c.moneda_id, m.simbolo AS moneda_simbolo, m.codigo AS moneda_codigo,
                (SELECT COUNT(*) FROM compra_items i WHERE i.compra_id = c.id) AS items,
                (SELECT COUNT(*) FROM compra_items i WHERE i.compra_id = c.id AND i.comprado = 1) AS comprados
         FROM compras c LEFT JOIN planes pl ON pl.id = c.plan_id
@@ -831,6 +837,13 @@ final class BaseLocal: Almacen, @unchecked Sendable {
     /// Descarta la compra abierta (el plan queda como estaba).
     func cancelarCompra(compraId: Int) async throws {
         try con { try db.correr("DELETE FROM compras WHERE id = ? AND estado = 'abierta'", [compraId]) }
+    }
+
+    /// Archiva (o desarchiva) una compra cerrada: el Historial la oculta (salvo «Ver archivadas»). No se borra nada.
+    /// Es de cada equipo: no viaja en la sincronización.
+    func archivarCompra(compraId: Int, archivada: Bool) async throws {
+        let n = try con { try db.cambiar("UPDATE compras SET archivada = ? WHERE id = ? AND estado = 'cerrada'", [archivada ? 1 : 0, compraId]) }
+        if n == 0 { throw ErrorZer("Solo se pueden archivar compras cerradas.") }
     }
 
     func itemsCompra(compraId: Int) async throws -> [Item] {

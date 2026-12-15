@@ -1793,6 +1793,71 @@
      }
     },
     {
+     "llamar": "compra",
+     "args": {
+      "id": "$otra"
+     },
+     "espera": {
+      "campos": {
+       "archivada": false
+      }
+     }
+    },
+    {
+     "llamar": "archivarCompra",
+     "args": {
+      "compraId": "$otra",
+      "archivada": true
+     }
+    },
+    {
+     "llamar": "compra",
+     "args": {
+      "id": "$otra"
+     },
+     "espera": {
+      "campos": {
+       "archivada": true,
+       "estado": "cerrada",
+       "total": 5.9
+      }
+     }
+    },
+    {
+     "llamar": "comprasCerradas",
+     "espera": {
+      "largo": 2
+     }
+    },
+    {
+     "llamar": "archivarCompra",
+     "args": {
+      "compraId": "$otra",
+      "archivada": false
+     }
+    },
+    {
+     "llamar": "compra",
+     "args": {
+      "id": "$otra"
+     },
+     "espera": {
+      "campos": {
+       "archivada": false
+      }
+     }
+    },
+    {
+     "llamar": "archivarCompra",
+     "args": {
+      "compraId": 999999,
+      "archivada": true
+     },
+     "espera": {
+      "error": "Solo se pueden archivar compras cerradas"
+     }
+    },
+    {
      "llamar": "planesActivos",
      "espera": {
       "largo": 1,

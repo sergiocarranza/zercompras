@@ -239,6 +239,8 @@ class Compra implements Fila {
   final int? monedaId;
   final String monedaSimbolo;
   final String monedaCodigo;
+  /// Archivada: el Historial la oculta (v1.24.0).
+  final bool archivada;
 
   const Compra({
     required this.id,
@@ -255,6 +257,7 @@ class Compra implements Fila {
     this.monedaId,
     this.monedaSimbolo = 'S/',
     this.monedaCodigo = 'PEN',
+    this.archivada = false,
   }) : numero = numero ?? id;
 
   factory Compra.desdeFila(Map<String, Object?> f) => Compra(
@@ -272,6 +275,7 @@ class Compra implements Fila {
         monedaId: f['moneda_id'] as int?,
         monedaSimbolo: (f['moneda_simbolo'] as String?) ?? 'S/',
         monedaCodigo: (f['moneda_codigo'] as String?) ?? 'PEN',
+        archivada: f['archivada'] == true || f['archivada'] == 1,
       );
 
   @override
@@ -290,6 +294,7 @@ class Compra implements Fila {
         'moneda_codigo': monedaCodigo,
         'numero': numero,
         'origen': origen,
+        'archivada': archivada,
       };
 }
 

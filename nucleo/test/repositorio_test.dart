@@ -172,6 +172,8 @@ void main() {
     expect((await nuevo.monedas()).length, 3);
     // Versión 5: maestro de unidades; las de los productos pasan a la abreviatura del maestro.
     expect([for (final u in await nuevo.unidades()) u.abreviatura], ['Bag', 'g', 'Kg', 'Paq', 'und']);
+    // Versión 6: compras archivadas; las que ya estaban quedan sin archivar.
+    expect((await nuevo.comprasCerradas()).map((c) => c.archivada), everyElement(isFalse));
     expect((await nuevo.productos()).firstWhere((p) => p.nombre == 'Papas').unidad, 'Kg');
     final cerradas = await nuevo.comprasCerradas();
     expect(cerradas.single.monedaCodigo, 'PEN');

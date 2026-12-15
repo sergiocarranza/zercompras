@@ -73,6 +73,7 @@ Future<Object?> ejecutar(Almacen x, String metodo, Map<String, dynamic> a) async
     'cambiarFechaCompra' => await _v(x.cambiarFechaCompra(_i(a, 'compraId'), _f(a, 'fecha')!)),
     'cambiarMonedaCompra' => await _v(x.cambiarMonedaCompra(_i(a, 'compraId'), _i(a, 'monedaId'))),
     'cancelarCompra' => await _v(x.cancelarCompra(_i(a, 'compraId'))),
+    'archivarCompra' => await _v(x.archivarCompra(_i(a, 'compraId'), _b(a, 'archivada'))),
     'itemsCompra' => await x.itemsCompra(_i(a, 'compraId')),
     'agregarACompra' => await x.agregarACompra(_i(a, 'compraId'), _li(a, 'productoIds')),
     'marcarComprado' => await _v(x.marcarComprado(_i(a, 'itemId'), _b(a, 'comprado'))),

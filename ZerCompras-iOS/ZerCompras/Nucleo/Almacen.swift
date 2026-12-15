@@ -72,6 +72,7 @@ protocol Almacen: AnyObject {
     func cambiarFechaCompra(compraId: Int, fecha: Date) async throws
     func cambiarMonedaCompra(compraId: Int, monedaId: Int) async throws
     func cancelarCompra(compraId: Int) async throws
+    func archivarCompra(compraId: Int, archivada: Bool) async throws
     func itemsCompra(compraId: Int) async throws -> [Item]
     func agregarACompra(compraId: Int, productoIds: [Int]) async throws -> Int
     func marcarComprado(itemId: Int, comprado: Bool) async throws

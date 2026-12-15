@@ -194,6 +194,9 @@ final class Remoto: Almacen, @unchecked Sendable {
         try await llamar("cambiarMonedaCompra", ["compraId": compraId, "monedaId": monedaId])
     }
     func cancelarCompra(compraId: Int) async throws { try await llamar("cancelarCompra", ["compraId": compraId]) }
+    func archivarCompra(compraId: Int, archivada: Bool) async throws {
+        try await llamar("archivarCompra", ["compraId": compraId, "archivada": archivada])
+    }
     func itemsCompra(compraId: Int) async throws -> [Item] {
         filas(try await llamar("itemsCompra", ["compraId": compraId])).map(Item.init(fila:))
     }

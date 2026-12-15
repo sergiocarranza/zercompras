@@ -190,6 +190,8 @@ struct Compra: Identifiable, Hashable {
     let monedaId: Int?
     let monedaSimbolo: String
     let monedaCodigo: String
+    /// Archivada: el Historial la oculta (v1.24.0).
+    let archivada: Bool
     init(fila f: Fila) {
         id = valorInt(f["id"]) ?? 0
         numero = valorInt(f["numero"]) ?? id
@@ -205,13 +207,14 @@ struct Compra: Identifiable, Hashable {
         monedaId = valorInt(f["moneda_id"])
         monedaSimbolo = valorTexto(f["moneda_simbolo"]) ?? "S/"
         monedaCodigo = valorTexto(f["moneda_codigo"]) ?? "PEN"
+        archivada = (f["archivada"] as? Bool) ?? (valorInt(f["archivada"]) == 1)
     }
     var fila: Fila {
         [
             "id": id, "plan_id": nulo(planId), "plan_nombre": nulo(planNombre), "fecha": isoLocal(fecha),
             "estado": estado, "cerrada": nulo(cerrada.map(isoLocal)), "total": total, "items": cantidadItems,
             "comprados": cantidadComprados, "moneda_id": nulo(monedaId), "moneda_simbolo": monedaSimbolo,
-            "moneda_codigo": monedaCodigo, "numero": numero, "origen": origen,
+            "moneda_codigo": monedaCodigo, "numero": numero, "origen": origen, "archivada": archivada,
         ]
     }
 }

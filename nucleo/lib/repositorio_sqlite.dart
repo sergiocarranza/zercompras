@@ -45,7 +45,7 @@ class Repositorio implements Almacen {
   final Database db;
   Repositorio._(this.db);
 
-  static const int versionEsquema = 5;
+  static const int versionEsquema = 6;
 
   /// Equipo donde se ingresan los datos nuevos: «mac», «iphone», «ipad», «android», «web»… («» = sin dato).
   @override
@@ -67,12 +67,14 @@ class Repositorio implements Almacen {
           await _migrarA3(db);
           await _migrarA4(db);
           await _migrarA5(db);
+          await _migrarA6(db);
         },
         onUpgrade: (db, anterior, nueva) async {
           if (anterior < 2) await _migrarA2(db);
           if (anterior < 3) await _migrarA3(db);
           if (anterior < 4) await _migrarA4(db);
           if (anterior < 5) await _migrarA5(db);
+          if (anterior < 6) await _migrarA6(db);
         },
       ),
     );
@@ -249,6 +251,11 @@ class Repositorio implements Almacen {
     for (final t in ['plan_items', 'compra_items']) {
       await _agregarColumna(db, t, 'descripcion', "TEXT NOT NULL DEFAULT ''");
     }
+  }
+
+  /// Versión 6: compras archivadas (v1.24.0). Archivar solo las oculta del Historial; no se borra nada.
+  static Future<void> _migrarA6(DatabaseExecutor db) async {
+    await _agregarColumna(db, 'compras', 'archivada', 'INTEGER NOT NULL DEFAULT 0');
   }
 
   /// Versión 5: maestro de unidades. La unidad de cada producto se guarda como su abreviatura; las que ya
@@ -681,7 +688,7 @@ class Repositorio implements Almacen {
 
   static const _sqlCompras = '''
     SELECT c.id, c.numero, c.plan_id, pl.nombre AS plan_nombre, c.fecha, c.estado, c.cerrada, c.total, c.origen,
-           c.moneda_id, m.simbolo AS moneda_simbolo, m.codigo AS moneda_codigo,
+           c.archivada, c.moneda_id, m.simbolo AS moneda_simbolo, m.codigo AS moneda_codigo,
            (SELECT COUNT(*) FROM compra_items i WHERE i.compra_id = c.id) AS items,
            (SELECT COUNT(*) FROM compra_items i WHERE i.compra_id = c.id AND i.comprado = 1) AS comprados
     FROM compras c LEFT JOIN planes pl ON pl.id = c.plan_id
@@ -704,6 +711,15 @@ class Repositorio implements Almacen {
   Future<List<Compra>> comprasCerradas() async {
     final filas = await db.rawQuery("$_sqlCompras WHERE c.estado = 'cerrada' ORDER BY c.id DESC");
     return filas.map(Compra.desdeFila).toList();
+  }
+
+  /// Archiva (o desarchiva) una compra cerrada: el Historial la oculta (salvo «Ver archivadas»). No se borra nada.
+  /// Es de cada equipo: no viaja en la sincronización.
+  @override
+  Future<void> archivarCompra(int compraId, bool archivada) async {
+    final n = await db.update('compras', {'archivada': archivada ? 1 : 0},
+        where: "id = ? AND estado = 'cerrada'", whereArgs: [compraId]);
+    if (n == 0) throw const ErrorZer('Solo se pueden archivar compras cerradas.');
   }
 
   /// Empieza una compra con la fecha de hoy, copiando los productos del plan elegido (o vacía).

@@ -1,4 +1,5 @@
 // Compras cerradas: encabezado «Compra # xxxx · Cerrada: dd/mm/aaaa · total gastado» y su detalle.
+// v1.24.0: cada compra se puede archivar (preguntando antes): deja de verse, salvo con «Ver archivadas».
 
 import 'package:material_ui/material_ui.dart';
 
@@ -17,6 +18,7 @@ class PantallaHistorial extends StatefulWidget {
 
 class _PantallaHistorialState extends State<PantallaHistorial> {
   List<Compra>? _compras;
+  bool _verArchivadas = false;
 
   @override
   void initState() {
@@ -29,9 +31,34 @@ class _PantallaHistorialState extends State<PantallaHistorial> {
     if (mounted) setState(() => _compras = cs);
   }
 
+  Future<void> _archivar(Compra c) async {
+    final ok = await confirmar(
+      context,
+      'Archivar compra',
+      '¿Archivar ${numeroCompra(c.numero)} (${montoConMoneda(c.total, c.monedaSimbolo)})?\n\n'
+          'Deja de verse en el Historial. No se borra nada: se puede ver y desarchivar con «Ver archivadas».',
+      si: 'Archivar',
+      no: 'Cancelar',
+    );
+    if (!ok || !mounted) return;
+    if (await intentar(context, () => repo.archivarCompra(c.id, true)) && mounted) {
+      avisar(context, '${numeroCompra(c.numero)} archivada.');
+    }
+    await _cargar();
+  }
+
+  Future<void> _desarchivar(Compra c) async {
+    if (await intentar(context, () => repo.archivarCompra(c.id, false)) && mounted) {
+      avisar(context, '${numeroCompra(c.numero)} vuelve al Historial.');
+    }
+    await _cargar();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final compras = _compras;
+    final todas = _compras;
+    final archivadas = (todas ?? const <Compra>[]).where((c) => c.archivada).length;
+    final compras = todas?.where((c) => _verArchivadas || !c.archivada).toList();
     // Total general por moneda: «S/ 120.00 · US$ 30.00»
     final porMoneda = <String, double>{};
     for (final c in compras ?? const <Compra>[]) {
@@ -39,11 +66,29 @@ class _PantallaHistorialState extends State<PantallaHistorial> {
     }
     final totalGeneral = porMoneda.entries.map((e) => montoConMoneda(e.value, e.key)).join(' · ');
     return Scaffold(
-      appBar: AppBar(title: const TituloApp(), actions: const [BotonSincronizar()]),
+      appBar: AppBar(title: const TituloApp(), actions: [
+        // Ver u ocultar las archivadas (solo si hay alguna).
+        if (archivadas > 0)
+          IconButton(
+            tooltip: _verArchivadas ? 'Ocultar archivadas' : 'Ver archivadas ($archivadas)',
+            isSelected: _verArchivadas,
+            icon: Badge(
+              isLabelVisible: !_verArchivadas,
+              label: Text('$archivadas'),
+              child: Icon(_verArchivadas ? Icons.unarchive_outlined : Icons.archive_outlined, color: ColoresIcono.recibo),
+            ),
+            onPressed: () => setState(() => _verArchivadas = !_verArchivadas),
+          ),
+        const BotonSincronizar(),
+      ]),
       body: compras == null
           ? const Center(child: CircularProgressIndicator())
           : compras.isEmpty
-              ? const Vacio(icono: Icons.receipt_long, texto: 'Todavía no hay compras cerradas.')
+              ? Vacio(
+                  icono: Icons.receipt_long,
+                  texto: archivadas > 0
+                      ? 'No hay compras a la vista.\n$archivadas archivada(s): tocá el ícono de archivo, arriba, para verlas.'
+                      : 'Todavía no hay compras cerradas.')
               : RefreshIndicator(
                   onRefresh: _cargar,
                   child: ListView(
@@ -54,7 +99,11 @@ class _PantallaHistorialState extends State<PantallaHistorial> {
                         child: Text('${compras.length} compra(s) · $totalGeneral en total',
                             style: Theme.of(context).textTheme.bodySmall),
                       ),
-                      for (final c in compras) _EncabezadoCompra(compra: c),
+                      for (final c in compras)
+                        _EncabezadoCompra(
+                          compra: c,
+                          alArchivar: c.archivada ? () => _desarchivar(c) : () => _archivar(c),
+                        ),
                     ],
                   ),
                 ),
@@ -64,12 +113,16 @@ class _PantallaHistorialState extends State<PantallaHistorial> {
 
 class _EncabezadoCompra extends StatelessWidget {
   final Compra compra;
-  const _EncabezadoCompra({required this.compra});
+  /// Archivar (pregunta antes) o, si ya está archivada, desarchivar.
+  final VoidCallback alArchivar;
+  const _EncabezadoCompra({required this.compra, required this.alArchivar});
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     return Card(
+      // Las archivadas (solo con «Ver archivadas») se ven más tenues.
+      color: compra.archivada ? tema.colorScheme.surfaceContainerHighest : null,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () => Navigator.push(
@@ -86,6 +139,10 @@ class _EncabezadoCompra extends StatelessWidget {
                       Text(numeroCompra(compra.numero), style: tema.textTheme.titleMedium),
                       const SizedBox(width: 6),
                       IconoOrigen(compra.origen),
+                      if (compra.archivada) ...[
+                        const SizedBox(width: 8),
+                        Text('Archivada', style: tema.textTheme.labelSmall?.copyWith(color: ColoresIcono.recibo)),
+                      ],
                     ]),
                     const SizedBox(height: 2),
                     Text('Cerrada: ${fecha(compra.cerrada ?? compra.fecha)}', style: tema.textTheme.bodyMedium),
@@ -103,6 +160,21 @@ class _EncabezadoCompra extends StatelessWidget {
                   Text('Total gastado', style: tema.textTheme.labelSmall),
                   Text(montoConMoneda(compra.total, compra.monedaSimbolo),
                       style: tema.textTheme.titleLarge?.copyWith(color: tema.colorScheme.primary)),
+                ],
+              ),
+              PopupMenuButton<String>(
+                tooltip: 'Más',
+                onSelected: (_) => alArchivar(),
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: 'archivar',
+                    child: Row(children: [
+                      Icon(compra.archivada ? Icons.unarchive_outlined : Icons.archive_outlined,
+                          size: 20, color: ColoresIcono.recibo),
+                      const SizedBox(width: 10),
+                      Text(compra.archivada ? 'Desarchivar' : 'Archivar…'),
+                    ]),
+                  ),
                 ],
               ),
             ],

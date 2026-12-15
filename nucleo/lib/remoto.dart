@@ -233,6 +233,9 @@ class RepositorioRemoto implements Almacen {
   @override
   Future<void> cancelarCompra(int compraId) => _llamar('cancelarCompra', {'compraId': compraId});
   @override
+  Future<void> archivarCompra(int compraId, bool archivada) =>
+      _llamar('archivarCompra', {'compraId': compraId, 'archivada': archivada});
+  @override
   Future<List<Item>> itemsCompra(int compraId) async =>
       _filas(await _llamar('itemsCompra', {'compraId': compraId})).map(Item.desdeFila).toList();
   @override

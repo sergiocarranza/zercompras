@@ -1,13 +1,29 @@
 // Compras cerradas: «Compra # xxxx · Cerrada: dd/mm/aaaa · total gastado» y su detalle (como historial.dart).
+// v1.24.0: cada compra se puede archivar (deslizando o con el menú, preguntando antes): deja de verse, salvo con
+// «Ver archivadas».
 import SwiftUI
 
 struct HistorialVista: View {
     @EnvironmentObject var conexion: Conexion
     @EnvironmentObject var avisos: Avisos
-    @State private var compras: [Compra]?
+    @State private var todas: [Compra]?
+    @State private var verArchivadas = false
+    @State private var aArchivar: Compra?
 
     private func cargar() async {
-        await avisos.intentar { compras = try await conexion.repo.comprasCerradas() }
+        await avisos.intentar { todas = try await conexion.repo.comprasCerradas() }
+    }
+
+    private var compras: [Compra]? { todas?.filter { verArchivadas || !$0.archivada } }
+    private var cantidadArchivadas: Int { todas?.filter(\.archivada).count ?? 0 }
+
+    private func archivar(_ c: Compra, _ archivada: Bool) {
+        Task {
+            if await avisos.intentar({ try await conexion.repo.archivarCompra(compraId: c.id, archivada: archivada) }) {
+                avisos.mostrar(archivada ? "\(numeroCompra(c.numero)) archivada." : "\(numeroCompra(c.numero)) vuelve al Historial.")
+            }
+            await cargar()
+        }
     }
 
     /// Total general por moneda: «S/ 120.00 · US$ 30.00».
@@ -26,12 +42,32 @@ struct HistorialVista: View {
             Group {
                 if let compras {
                     if compras.isEmpty {
-                        Vacio(icono: "list.bullet.rectangle", texto: "Todavía no hay compras cerradas.")
+                        Vacio(icono: "list.bullet.rectangle",
+                              texto: cantidadArchivadas > 0
+                                  ? "No hay compras a la vista.\n\(cantidadArchivadas) archivada(s): tocá el ícono de archivo, arriba, para verlas."
+                                  : "Todavía no hay compras cerradas.")
                     } else {
                         List {
                             Section {
                                 ForEach(compras) { c in
                                     NavigationLink(value: c.id) { EncabezadoCompra(compra: c) }
+                                        .listRowBackground(c.archivada ? Color(.secondarySystemBackground) : nil)
+                                        .swipeActions(edge: .trailing) {
+                                            if c.archivada {
+                                                Button { archivar(c, false) } label: { Label("Desarchivar", systemImage: "tray.and.arrow.up") }
+                                                    .tint(ColorIcono.recibo)
+                                            } else {
+                                                Button { aArchivar = c } label: { Label("Archivar", systemImage: "archivebox") }
+                                                    .tint(ColorIcono.recibo)
+                                            }
+                                        }
+                                        .contextMenu {
+                                            if c.archivada {
+                                                Button { archivar(c, false) } label: { Label("Desarchivar", systemImage: "tray.and.arrow.up") }
+                                            } else {
+                                                Button { aArchivar = c } label: { Label("Archivar…", systemImage: "archivebox") }
+                                            }
+                                        }
                                 }
                             } header: {
                                 Text("\(compras.count) compra(s) · \(totalGeneral) en total").textCase(nil)
@@ -49,6 +85,24 @@ struct HistorialVista: View {
                 ToolbarItem(placement: .topBarLeading) { TituloBarra() }
                 ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) } // sin título centrado
                 ToolbarItem(placement: .topBarLeading) { BotonSincronizar() }
+                // Ver u ocultar las archivadas (solo si hay alguna).
+                if cantidadArchivadas > 0 {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button { verArchivadas.toggle() } label: {
+                            Label(verArchivadas ? "Ocultar archivadas" : "Ver archivadas (\(cantidadArchivadas))",
+                                  systemImage: verArchivadas ? "archivebox.fill" : "archivebox")
+                                .foregroundStyle(ColorIcono.recibo)
+                        }
+                    }
+                }
+            }
+            .confirmationDialog("¿Archivar \(aArchivar.map { numeroCompra($0.numero) } ?? "")?",
+                                isPresented: Binding(get: { aArchivar != nil }, set: { if !$0 { aArchivar = nil } }),
+                                titleVisibility: .visible, presenting: aArchivar) { c in
+                Button("Archivar") { archivar(c, true) }
+                Button("Cancelar", role: .cancel) {}
+            } message: { _ in
+                Text("Deja de verse en el Historial. No se borra nada: se puede ver y desarchivar con «Ver archivadas».")
             }
             .navigationDestination(for: Int.self) { id in DetalleCompra(compraId: id) }
             .task { await cargar() }
@@ -61,7 +115,11 @@ struct EncabezadoCompra: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) { Text(numeroCompra(compra.numero)).font(.headline); IconoOrigen(origen: compra.origen) }
+                HStack(spacing: 6) {
+                    Text(numeroCompra(compra.numero)).font(.headline)
+                    IconoOrigen(origen: compra.origen)
+                    if compra.archivada { Text("Archivada").font(.caption2).foregroundStyle(ColorIcono.recibo) }
+                }
                 Text("Cerrada: \(fecha(compra.cerrada ?? compra.fecha))").font(.subheadline)
                 Text("\(compra.cantidadComprados) de \(compra.cantidadItems) producto(s)"
                     + (compra.planNombre.map { " · \($0)" } ?? ""))
