@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.26.0 — 14 de diciembre de 2026
+- Archivar: ícono nuevo (tres carpetas archivadoras) como botón directo en cada compra del Historial, en lugar del menú «⋮»; sigue preguntando antes. En una compra archivada, el mismo botón la desarchiva. El botón «Ver archivadas» de arriba también lleva este ícono, con la cantidad, y en iPhone queda visible en la barra (ya no dentro del menú «···»).
+
 ## 1.25.0 — 14 de diciembre de 2026
 - Historial, detalle de una compra cerrada: lo comprado va agrupado por tienda. Cada tienda muestra siempre su cantidad de productos y su subtotal, empieza replegada y se despliega al tocarla (reemplaza la lista «Subtotal por tienda» de 1.23.0).
 - Plan y Comprar: los productos van numerados consecutivamente (1, 2, 3…) en el orden en que se ven, por tienda; la numeración sigue de una tienda a la siguiente. También en el detalle de una compra cerrada.

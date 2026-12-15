@@ -50,7 +50,9 @@ struct HistorialVista: View {
                         List {
                             Section {
                                 ForEach(compras) { c in
-                                    NavigationLink(value: c.id) { EncabezadoCompra(compra: c) }
+                                    NavigationLink(value: c.id) {
+                                        EncabezadoCompra(compra: c) { if c.archivada { archivar(c, false) } else { aArchivar = c } }
+                                    }
                                         .listRowBackground(c.archivada ? Color(.secondarySystemBackground) : nil)
                                         .swipeActions(edge: .trailing) {
                                             if c.archivada {
@@ -88,11 +90,14 @@ struct HistorialVista: View {
                 // Ver u ocultar las archivadas (solo si hay alguna).
                 if cantidadArchivadas > 0 {
                     ToolbarItem(placement: .primaryAction) {
+                        // v1.26.0: el ícono de archivar, visible en la barra (no en el menú «···»), con la cantidad.
                         Button { verArchivadas.toggle() } label: {
-                            Label(verArchivadas ? "Ocultar archivadas" : "Ver archivadas (\(cantidadArchivadas))",
-                                  systemImage: verArchivadas ? "archivebox.fill" : "archivebox")
-                                .foregroundStyle(ColorIcono.recibo)
+                            HStack(spacing: 3) {
+                                IconoArchivar(tamano: 24).opacity(verArchivadas ? 1 : 0.85)
+                                if !verArchivadas { Text("\(cantidadArchivadas)").font(.caption.weight(.bold)) }
+                            }
                         }
+                        .accessibilityLabel(verArchivadas ? "Ocultar archivadas" : "Ver archivadas (\(cantidadArchivadas))")
                     }
                 }
             }
@@ -112,6 +117,8 @@ struct HistorialVista: View {
 
 struct EncabezadoCompra: View {
     let compra: Compra
+    /// v1.26.0: botón con el ícono de archivar (pregunta antes); en una archivada, desarchiva.
+    var alArchivar: (() -> Void)? = nil
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
@@ -130,6 +137,11 @@ struct EncabezadoCompra: View {
                 Text("Total gastado").font(.caption2).foregroundStyle(.secondary)
                 Text(montoConMoneda(compra.total, compra.monedaSimbolo)).font(.title3.weight(.semibold))
                     .foregroundStyle(Color.accentColor)
+            }
+            if let alArchivar {
+                Button(action: alArchivar) { IconoArchivar(tamano: 28).opacity(compra.archivada ? 0.55 : 1) }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(compra.archivada ? "Desarchivar" : "Archivar")
             }
         }
     }

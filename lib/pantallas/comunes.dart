@@ -893,3 +893,13 @@ class NumeroFila extends StatelessWidget {
                 color: Theme.of(context).colorScheme.outline, fontFeatures: const [FontFeature.tabularFigures()])),
       );
 }
+
+/// v1.26.0: ícono de archivar (tres carpetas archivadoras; assets/iconos/archivar.png, de ~/ClaudeRoot/iconos).
+/// Gemelo: IconoArchivar en Comunes.swift.
+class IconoArchivar extends StatelessWidget {
+  final double tamano;
+  const IconoArchivar({super.key, this.tamano = 24});
+  @override
+  Widget build(BuildContext context) =>
+      Image.asset('assets/iconos/archivar.png', width: tamano, height: tamano, filterQuality: FilterQuality.medium);
+}

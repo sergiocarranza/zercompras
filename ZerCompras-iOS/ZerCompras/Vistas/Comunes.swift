@@ -603,3 +603,11 @@ struct NumeroFila: View {
             .frame(minWidth: 24, alignment: .trailing)
     }
 }
+
+/// v1.26.0: ícono de archivar (tres carpetas archivadoras; imagen «Archivar» del catálogo). Gemelo: IconoArchivar en Flutter.
+struct IconoArchivar: View {
+    var tamano: CGFloat = 24
+    var body: some View {
+        Image("Archivar").renderingMode(.original).resizable().interpolation(.high).frame(width: tamano, height: tamano)
+    }
+}

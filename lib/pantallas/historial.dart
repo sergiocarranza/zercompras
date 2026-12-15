@@ -75,7 +75,7 @@ class _PantallaHistorialState extends State<PantallaHistorial> {
             icon: Badge(
               isLabelVisible: !_verArchivadas,
               label: Text('$archivadas'),
-              child: Icon(_verArchivadas ? Icons.unarchive_outlined : Icons.archive_outlined, color: ColoresIcono.recibo),
+              child: Opacity(opacity: _verArchivadas ? 1 : 0.85, child: const IconoArchivar(tamano: 26)),
             ),
             onPressed: () => setState(() => _verArchivadas = !_verArchivadas),
           ),
@@ -162,20 +162,11 @@ class _EncabezadoCompra extends StatelessWidget {
                       style: tema.textTheme.titleLarge?.copyWith(color: tema.colorScheme.primary)),
                 ],
               ),
-              PopupMenuButton<String>(
-                tooltip: 'Más',
-                onSelected: (_) => alArchivar(),
-                itemBuilder: (_) => [
-                  PopupMenuItem(
-                    value: 'archivar',
-                    child: Row(children: [
-                      Icon(compra.archivada ? Icons.unarchive_outlined : Icons.archive_outlined,
-                          size: 20, color: ColoresIcono.recibo),
-                      const SizedBox(width: 10),
-                      Text(compra.archivada ? 'Desarchivar' : 'Archivar…'),
-                    ]),
-                  ),
-                ],
+              // v1.26.0: botón directo con el ícono de archivar (antes, menú «⋮»). En una archivada, desarchiva.
+              IconButton(
+                tooltip: compra.archivada ? 'Desarchivar' : 'Archivar',
+                onPressed: alArchivar,
+                icon: Opacity(opacity: compra.archivada ? 0.55 : 1, child: const IconoArchivar(tamano: 26)),
               ),
             ],
           ),
