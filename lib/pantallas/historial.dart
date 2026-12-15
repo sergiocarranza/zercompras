@@ -174,6 +174,20 @@ class _DetalleCompraState extends State<DetalleCompra> {
                     ],
                   ),
                 ),
+                // v1.23.0: subtotal por tienda de lo comprado (suman el Total gastado).
+                if (comprados.isNotEmpty) ...[
+                  _titulo(context, 'Subtotal por tienda'),
+                  for (final g in agruparPorTienda(comprados))
+                    ListTile(
+                      dense: true,
+                      leading: const IconoTienda(tamano: 22),
+                      title: Text(g.nombre),
+                      subtitle: Text(g.items.length == 1 ? '1 producto' : '${g.items.length} productos'),
+                      trailing: Text(
+                          montoConMoneda(g.items.fold<double>(0, (s, i) => s + (i.precio ?? 0)), c.monedaSimbolo),
+                          style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                    ),
+                ],
                 _titulo(context, 'Comprados (${comprados.length})'),
                 for (final it in comprados) _fila(context, it),
                 if (noComprados.isNotEmpty) ...[

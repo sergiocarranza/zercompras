@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Cada versión vale para todas las apps (Flutter y SwiftUI), salvo que se indique.
 
+## 1.23.0 — 14 de diciembre de 2026
+- Historial: el detalle de una compra cerrada muestra el subtotal por tienda de lo comprado (con la cantidad de productos), antes de la lista. Los subtotales suman el Total gastado.
+
 ## 1.22.0 — 14 de diciembre de 2026
 - Comprar: cada tienda muestra en su encabezado el subtotal de lo ya comprado ahí, junto a «N de M» (por ejemplo «3 de 5 · S/ 42.50»). El Total de abajo es la suma de esos subtotales.
 

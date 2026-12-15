@@ -102,6 +102,26 @@ struct DetalleCompra: View {
                 }
                 let comprados = items.filter(\.comprado)
                 let noComprados = items.filter { !$0.comprado }
+                // v1.23.0: subtotal por tienda de lo comprado (suman el Total gastado).
+                if !comprados.isEmpty {
+                    Section {
+                        ForEach(agruparPorTienda(comprados)) { g in
+                            HStack {
+                                IconoTienda(tamano: 22)
+                                VStack(alignment: .leading) {
+                                    Text(g.nombre)
+                                    Text(g.items.count == 1 ? "1 producto" : "\(g.items.count) productos")
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Text(montoConMoneda(g.items.reduce(0) { $0 + ($1.precio ?? 0) }, c.monedaSimbolo))
+                                    .font(.subheadline.weight(.semibold))
+                            }
+                        }
+                    } header: {
+                        TituloSeccion(texto: "Subtotal por tienda")
+                    }
+                }
                 Section { ForEach(comprados) { fila($0, c.monedaSimbolo) } } header: {
                     TituloSeccion(texto: "Comprados (\(comprados.count))")
                 }
